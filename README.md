@@ -1,6 +1,6 @@
 # Cybersecurity
 
-A Governance-as-Code portfolio: GRC work treated like software. Policies, risk assessments, and compliance automation live here as version-controlled, auditable artifacts, not static documents.
+A Governance-as-Code portfolio: GRC work built, automated, and audited like software. Policies, risk assessments, and compliance automation live here as version-controlled, auditable artifacts, not static documents.
 
 I build compliance programs that hold up under audit. My work centers on SOC 2, NIST 800-53, NIST 800-171, TX-RAMP L2, GovRAMP, and NIST AI RMF, with PCI DSS, FERPA, GLBA, GDPR, and CCPA/CPRA where they apply. Each project below is a real artifact from that work, sanitized and generic, with the methodology, the evidence, and the trade-offs documented.
 
