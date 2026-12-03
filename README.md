@@ -1,18 +1,36 @@
 # Cybersecurity
 
-Security projects and GRC work. Each project is a self-contained folder with its own README.
+A Governance-as-Code portfolio: GRC work treated like software. Policies, risk assessments, and compliance automation live here as version-controlled, auditable artifacts, not static documents.
+
+I build compliance programs that hold up under audit. My work centers on SOC 2, NIST 800-53, NIST 800-171, TX-RAMP L2, GovRAMP, and NIST AI RMF, with PCI DSS, FERPA, GLBA, GDPR, and CCPA/CPRA where they apply. Each project below is a real artifact from that work, sanitized and generic, with the methodology, the evidence, and the trade-offs documented.
 
 ## Projects
 
-| Project | What it is |
-|---|---|
-| [IAM Quarterly Access Audit](iam-quarterly-audit/) | A step-by-step manual process for running a quarterly user access review across Microsoft Entra ID and AWS, with PowerShell evidence collection and a SOC 2 / NIST SP 800-53 control mapping. |
+| Project | Domain | Frameworks | Tools |
+|---|---|---|---|
+| [IAM Quarterly Access Audit](compliance-automation/iam-quarterly-audit/) | Compliance automation | SOC 2 (CC6.1, CC6.2, CC6.3), NIST SP 800-53 (AC-2, AC-6, IA-2, IA-5, PS-4) | PowerShell, Microsoft Graph, AWS IAM, Excel |
+
+## Frameworks mapped
+
+SOC 2, NIST SP 800-53, NIST SP 800-171, NIST AI RMF, TX-RAMP L2, GovRAMP, PCI DSS, FERPA, GLBA, GDPR, CCPA/CPRA.
+
+## Tools
+
+PowerShell, Microsoft Graph, AWS IAM, Excel.
 
 ## How this repo is organized
 
-- One folder per project. Each folder has its own README that explains what it does and how to use it.
-- Everything here is sanitized and generic: no client names, no real account data, no internal specifics.
+- `policies-and-standards/` — policies, standards, and System Security Plans (SSPs)
+- `risk-assessments/` — risk assessment case studies, risk registers, and POA&Ms
+- `compliance-automation/` — scripts and automation that collect evidence and enforce controls
+- `vendor-risk-management/` — vendor reviews, questionnaires, and third-party risk artifacts
 
-## More coming
+## Roadmap
 
-More projects will be added here as they are finished.
+- Risk assessment case study (fictional company): asset inventory, threat modeling, risk register with likelihood and impact scoring, POA&M
+- Control mapping matrices: NIST 800-53 and NIST AI RMF mapped to SOC 2
+- Compliance-as-code guardrails: Terraform and policy-as-code enforcing controls such as S3 encryption and IAM least privilege
+
+## How to use it
+
+Each project folder has its own README with the scenario, scope, methodology, and lessons learned. Everything here is sanitized and generic: no client names, no real account data, no internal specifics.
