@@ -1,0 +1,15 @@
+#,Check,Pass criterion,SOC 2,NIST SP 800-53 Rev. 5
+1,MFA for all users,Every enabled user who can sign in is required to use MFA,CC6.1,"IA-2, IA-2(1), IA-2(2)"
+2,Root account protected,Root MFA on; no root access keys,CC6.1,"IA-2(1), AC-6"
+3,No recent root use,No root activity in 90 days without approval,CC6.1,"AC-2, AC-6"
+4,Inactive users,No enabled account inactive 90+ days,CC6.2,AC-2(3)
+5,Inactive access keys,No active key unused 90+ days,CC6.2,"AC-2(3), IA-5"
+6,Key rotation,No active key older than 90 days,CC6.1,IA-5
+7,Long-lived key creation blocked,No new access keys created by people,"CC6.1, CC6.3","IA-5, AC-6"
+8,Password policy,Meets the organization's password standard,CC6.1,IA-5(1)
+9,Least privilege,Admin access only for approved people; no shared admin accounts,CC6.3,"AC-6, AC-6(5)"
+10,Terminated users,Every enabled identity maps to a current employee or approved contractor,CC6.2,"PS-4, AC-2"
+11,Accounts have owners,Service and shared accounts have a named owner,CC6.2,AC-2
+12,Central identity,People sign in through Entra and SSO not IAM users,"CC6.1, CC6.2","AC-2, IA-2"
+13,Auditor independence,Auditor uses read-only access; other access disclosed,CC6.3,AC-6
+obs,CloudTrail logging,A trail exists and is logging,CC7.2,"AU-2, AU-11"
