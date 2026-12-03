@@ -1,0 +1,85 @@
+name: GRC Evidence
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'compliance-automation/grc-evidence-pipeline/**'
+      - '.github/workflows/grc-evidence.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'compliance-automation/grc-evidence-pipeline/**'
+      - '.github/workflows/grc-evidence.yml'
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grc-evidence:
+    name: Collect and verify GRC evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan for exposed secrets
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan infrastructure and policy as code
+        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12
+        with:
+          directory: .
+          framework: terraform,cloudformation,arm,bicep,dockerfile,kubernetes,helm,github_actions
+          output_format: cli
+          soft_fail: false
+
+      - name: Collect evidence
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVIDENCE_DIR: compliance-automation/grc-evidence-pipeline/evidence/${{ github.run_id }}-${{ github.sha }}
+        run: |
+          bash compliance-automation/grc-evidence-pipeline/scripts/collect-evidence.sh "$EVIDENCE_DIR"
+
+      - name: Verify evidence immutability
+        env:
+          EVIDENCE_DIR: compliance-automation/grc-evidence-pipeline/evidence/${{ github.run_id }}-${{ github.sha }}
+        run: |
+          bash compliance-automation/grc-evidence-pipeline/scripts/verify-immutability.sh "$EVIDENCE_DIR"
+
+      - name: Validate control mapping
+        env:
+          EVIDENCE_DIR: compliance-automation/grc-evidence-pipeline/evidence/${{ github.run_id }}-${{ github.sha }}
+        run: |
+          python3 compliance-automation/grc-evidence-pipeline/scripts/validate-evidence.py \
+            --controls compliance-automation/grc-evidence-pipeline/controls \
+            --evidence "$EVIDENCE_DIR"
+
+      - name: Upload evidence bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: grc-evidence-${{ github.run_id }}
+          path: compliance-automation/grc-evidence-pipeline/evidence/${{ github.run_id }}-${{ github.sha }}
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Update Jira audit trail
+        if: ${{ secrets.JIRA_BASE_URL != '' && secrets.JIRA_API_TOKEN != '' && secrets.JIRA_ISSUE_KEY != '' }}
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_ISSUE_KEY: ${{ secrets.JIRA_ISSUE_KEY }}
+        run: |
+          ARTIFACT_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -sS -X POST "${JIRA_BASE_URL}/rest/api/3/issue/${JIRA_ISSUE_KEY}/comment" \
+            -H "Authorization: Basic ${JIRA_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data "{\"body\":{\"type\":\"doc\",\"version\":1,\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"GRC evidence bundle collected for run ${{ github.run_id }} (commit ${{ github.sha }}). Artifact: ${ARTIFACT_URL}\"}]}]}}"
