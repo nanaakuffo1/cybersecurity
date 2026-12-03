@@ -1,0 +1,57 @@
+# NIST SP 800-53 Rev. 5 control mapping for the GRC evidence pipeline.
+# Each control lists the check the pipeline runs, the evidence file it
+# produces, and the pass criteria. Evidence files are the filenames the
+# collection script writes into each run bundle.
+framework: NIST SP 800-53 Rev. 5
+controls:
+  - id: CM-2
+    name: Baseline Configuration
+    check: Steps run in pinned, immutable actions and base images.
+    evidence:
+      - workflows.txt
+    pass_criteria: Every action in the workflow is pinned to a commit SHA, and no step uses a :latest image.
+  - id: CM-3
+    name: Configuration Change Control
+    check: Direct pushes to main are blocked and merges require peer review.
+    evidence:
+      - branch-protection.json
+    pass_criteria: Branch protection on main requires a pull request with at least one approving review, and direct pushes are blocked.
+  - id: CM-5
+    name: Access Restrictions for Change
+    check: Only approved changes reach main, and the pipeline cannot modify the repository.
+    evidence:
+      - branch-protection.json
+      - workflows.txt
+    pass_criteria: Branch protection limits who can merge, and the workflow runs with read-only permissions.
+  - id: SA-11
+    name: Developer Testing and Evaluation
+    check: Secret scanning and policy-as-code checks run on every pull request.
+    evidence:
+      - run-metadata.json
+      - workflows.txt
+    pass_criteria: Gitleaks and Checkov both ran and passed on the pull request, and the run metadata points to that run.
+  - id: AU-2
+    name: Audit Events
+    check: Pipeline runs, commits, and scan outputs are recorded.
+    evidence:
+      - git-log.txt
+      - run-metadata.json
+    pass_criteria: The bundle contains the commit history and the run metadata for the change.
+  - id: AU-9
+    name: Protection of Audit Information
+    check: Evidence is hashed at collection and stored read-only.
+    evidence:
+      - manifest.json
+    pass_criteria: The SHA-256 manifest verifies, so no evidence file changed after collection.
+  - id: AC-6
+    name: Least Privilege
+    check: Pipeline credentials are masked variables or OIDC, never hardcoded.
+    evidence:
+      - workflows.txt
+    pass_criteria: No credential appears in the workflow or scripts, and the workflow runs with read-only permissions.
+  - id: IA-5
+    name: Authenticator Management
+    check: The pipeline authenticates with the GitHub token, not a stored secret.
+    evidence:
+      - workflows.txt
+    pass_criteria: No long-lived credential is stored in the repository, and the workflow uses GITHUB_TOKEN only.

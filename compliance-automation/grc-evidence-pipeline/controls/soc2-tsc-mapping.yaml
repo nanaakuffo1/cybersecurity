@@ -1,0 +1,31 @@
+# SOC 2 Trust Services Criteria mapping for the GRC evidence pipeline.
+# Each control lists the check the pipeline runs, the evidence file it
+# produces, and the pass criteria. Evidence files are the filenames the
+# collection script writes into each run bundle.
+framework: SOC 2 Trust Services Criteria
+controls:
+  - id: CC6.1
+    name: Logical and Physical Access Controls
+    check: Pipeline credentials are masked variables or OIDC, never hardcoded keys.
+    evidence:
+      - workflows.txt
+    pass_criteria: No credential appears in the workflow or scripts, and the workflow runs with read-only permissions.
+  - id: CC7.1
+    name: Detection and Monitoring of Changes
+    check: Secret scanning and policy-as-code checks run on every pull request.
+    evidence:
+      - run-metadata.json
+      - workflows.txt
+    pass_criteria: Gitleaks and Checkov both ran and passed on the pull request, and the run metadata points to that run.
+  - id: CC7.2
+    name: Monitoring of System Components
+    check: Evidence is hashed at collection and stored read-only.
+    evidence:
+      - manifest.json
+    pass_criteria: The SHA-256 manifest verifies, so no evidence file changed after collection.
+  - id: CC8.1
+    name: Change Management
+    check: Direct pushes to main are blocked and merges require peer review.
+    evidence:
+      - branch-protection.json
+    pass_criteria: Branch protection on main requires a pull request with at least one approving review, and direct pushes are blocked.
