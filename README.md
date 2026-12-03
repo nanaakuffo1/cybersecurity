@@ -9,6 +9,7 @@ I build compliance programs that hold up under audit. My work centers on SOC 2, 
 | Project | Domain | Frameworks | Tools |
 |---|---|---|---|
 | [IAM Quarterly Access Audit](compliance-automation/iam-quarterly-audit/) | Compliance automation | SOC 2 (CC6.1, CC6.2, CC6.3), NIST SP 800-53 (AC-2, AC-6, IA-2, IA-5, PS-4) | PowerShell, Microsoft Graph, AWS IAM, Excel |
+| [GRC Evidence Engineering](compliance-automation/grc-evidence-pipeline/) | Compliance automation | SOC 2 (CC6.1, CC7.1, CC7.2, CC8.1), NIST SP 800-53 (CM-2, CM-3, CM-5, SA-11, AU-2, AU-9, AC-6, IA-5) | GitHub Actions, Bash, Checkov, Gitleaks, Python |
 
 ## Frameworks mapped
 
@@ -16,7 +17,7 @@ SOC 2, NIST SP 800-53, NIST SP 800-171, NIST AI RMF, TX-RAMP L2, GovRAMP, PCI DS
 
 ## Tools
 
-PowerShell, Microsoft Graph, AWS IAM, Excel.
+PowerShell, Microsoft Graph, AWS IAM, Excel, GitHub Actions, Bash, Checkov, Gitleaks, Python.
 
 ## How this repo is organized
 
