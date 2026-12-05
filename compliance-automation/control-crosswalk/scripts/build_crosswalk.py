@@ -6,10 +6,12 @@ Pack v1.0. Offline and read-only apart from the output file. It never touches a 
 What it does
   1. Opens the input workbook (the template, or a copy Nana has already filled in).
   2. Leaves every existing tab, formula, drop-down and named range as it is.
-  3. Adds or refreshes generated tabs: ISO 27001 Annex A, ISO 27001 Clauses, NIST CSF 2.0,
-     NIST 800-171 r3, PCI DSS 4.0.1, CIS v8.1, HIPAA Security, Assessments, Assessment Map,
-     CCM Domains, Mapping Sources.
-  4. Appends generated columns to the right of the Crosswalk tab, a derived readiness block
+  3. Renames the GovRAMP tier tabs so the program is visible (Snapshot (40) becomes
+     GovRAMP Snapshot (40), and so on) and updates the matching column headers.
+  4. Adds or refreshes generated tabs: TX-RAMP L1, FedRAMP Rev5, CMMC 2.0, ISO 27001 Annex A,
+     ISO 27001 Clauses, NIST CSF 2.0, NIST 800-171 r3, PCI DSS 4.0.1, CIS v8.1, HIPAA Security,
+     GDPR, Assessments, Assessment Map, CCM Domains, Mapping Sources.
+  5. Appends generated columns to the right of the Crosswalk tab, a derived readiness block
      under the Dashboard, notes under README and one Change Log row.
 
 Manual columns on generated tabs (Assessed Status, Owner, Notes, SoA fields) are read from the
@@ -45,9 +47,15 @@ CR_IDS = f"{CR}!$A$5:$A$325"
 CR_MET = {"A": f"{CR}!$U$5:$U$325", "B": f"{CR}!$X$5:$X$325"}
 
 GENERATED_TABS = [
-    "ISO 27001 Annex A", "ISO 27001 Clauses", "NIST CSF 2.0", "NIST 800-171 r3", "PCI DSS 4.0.1",
+    "TX-RAMP L1", "FedRAMP Rev5", "CMMC 2.0", "GDPR", "ISO 27001 Annex A", "ISO 27001 Clauses", "NIST CSF 2.0", "NIST 800-171 r3", "PCI DSS 4.0.1",
     "CIS v8.1", "HIPAA Security", "CCM Domains", "Assessments", "Assessment Map", "Mapping Sources",
 ]
+TIER_RENAMES = {  # template tab name -> name that shows the program (Nana, Dec 5 2026)
+    "Snapshot (40)": "GovRAMP Snapshot (40)", "Core (60)": "GovRAMP Core (60)",
+    "Ready (80)": "GovRAMP Ready (80)", "Authorized (319)": "GovRAMP Authorized (319)",
+}
+TIER_HEADER_CELLS = {"Control Register": ("F4", "G4", "H4", "I4"), "Crosswalk": ("E4", "F4", "G4", "H4")}
+TAB_BEFORE = {"TX-RAMP L1": "TX-RAMP L2"}  # keep the two TX-RAMP levels side by side
 MANUAL_HEADERS = ["Assessed Status", "Owner", "Notes", "Applicable (SoA)", "SoA Justification"]
 NOTE_FILL = PatternFill("solid", fgColor="FFF2CC")
 FORMULA_FILL = PatternFill("solid", fgColor="EDEDED")
@@ -196,7 +204,7 @@ def write_framework_tab(wb, styles, name: str, title: str, note: str, rows: list
                         extra_cols: list[str], widths: dict | None = None, soa: bool = False) -> int:
     """rows: dicts with id, group, title, extras (list), nist (list), basis, related (str)."""
     manual = harvest_manual(wb, name)
-    ws = new_sheet(wb, name, title, note, styles)
+    ws = new_sheet(wb, name, title, note, styles, before=TAB_BEFORE.get(name, "Action Plan"))
     heads = (["ID", "Group", "Title (short)"] + extra_cols +
              ["Mapped NIST 800-53 (drives readiness)", "Basis", "Related via CSF 2.0 (derived, not counted)",
               "# Mapped", "# In Register", "Met (A)", "% Met (A)", "Derived Status (A)",
@@ -327,10 +335,57 @@ def build_rows(catalog, olir):
                        "extras": [], "nist": split_ids(m.get("nist_800_53", "")),
                        "basis": m.get("basis", "unmapped"), "related": m.get("note", "")})
     reg["HIPAA Security"] = rows_h
+
+    tx = read_csv("frameworks/txramp-2.0-baselines.csv")
+    reg["TX-RAMP L1"] = [{"id": r["id"], "group": catalog[r["id"]]["family"], "title": catalog[r["id"]]["title"],
+                          "extras": [r["level2"] or "No"], "nist": [r["id"]],
+                          "basis": "authoritative (TX-RAMP 2.0 baseline)", "related": ""}
+                         for r in tx if r["level1"]]
+
+    reg["FedRAMP Rev5"] = [{"id": r["id"], "group": catalog[r["id"]]["family"], "title": catalog[r["id"]]["title"],
+                            "extras": [r["li_saas"], r["low"], r["moderate"], r["high"]], "nist": [r["id"]],
+                            "basis": "authoritative (FedRAMP Rev5 baseline)", "related": ""}
+                           for r in read_csv("frameworks/fedramp-rev5-baselines.csv")]
+
+    r3 = {r["id"]: r for r in read_csv("frameworks/nist-sp800-171r3.csv")}
+    rows_cm = []
+    for r in read_csv("frameworks/cmmc-2.0.csv"):
+        succ = split_ids(r["r3_successor"])
+        via = [s for s in succ if not r3[s]["status"]]
+        if r["level3"]:
+            nist, basis = split_ids(r["nist_override"]), "authoritative (SP 800-172 to 800-53, NIST CPRT)"
+        elif r["nist_override"]:
+            nist, basis = split_ids(r["nist_override"]), "inferred (r3 item withdrawn with no successor)"
+        else:
+            nist = sort_ids(c for s in via for c in split_ids(r3[s]["source_800_53"]))
+            same = succ == [f"03.{int(r['id'].split('.')[1]):02d}.{int(r['id'].split('.')[2]):02d}"]
+            basis = ("derived (800-171 r3 same number)" if same else "derived (r3 successor, broader than r2)")
+        rows_cm.append({"id": r["id"], "group": r["family"], "title": r["title"],
+                        "extras": [r["practice_id"], r["level1_far"], r["level1"], r["level2"], r["level3"],
+                                   "; ".join(via)], "nist": nist, "basis": basis, "related": r["title_source"]})
+    reg["CMMC 2.0"] = rows_cm
+
+    gd = {r["gdpr_id"]: r for r in read_csv("mappings/gdpr-to-nist-800-53r5.csv")}
+    reg["GDPR"] = [{"id": r["id"], "group": r["chapter"], "title": r["title"], "extras": [],
+                    "nist": split_ids(gd.get(r["id"], {}).get("nist_800_53", "")),
+                    "basis": gd.get(r["id"], {}).get("basis", "unmapped"), "related": gd.get(r["id"], {}).get("note", "")}
+                   for r in read_csv("frameworks/gdpr.csv")]
     return reg
 
 
 FRAMEWORK_META = {
+    "TX-RAMP L1": ("TX-RAMP Level 1: 117 controls (TX-RAMP 2.0 Control Baselines, Texas DIR, Nov 2022)",
+                   "Each control maps to itself in the Control Register (authoritative). TX-RAMP L2 is the template's own tab. Verify against the current Texas DIR baseline: Program Manual 4.0 (Feb 2026) may have changed it.",
+                   ["Also in TX-RAMP L2"], False),
+    "FedRAMP Rev5": ("FedRAMP Rev5 baselines: LI-SaaS, Low (156), Moderate (323), High (410)",
+                     "One row per control with a column per level; the Dashboard counts each level. LI-SaaS shows the FedRAMP tailoring action. Source is FedRAMP's LEGACY baseline workbook: FedRAMP is replacing it with the 2026 Consolidated Rules, so verify before use. Controls not in the GovRAMP register show No mapped control.",
+                     ["LI-SaaS (tailoring)", "Low", "Moderate", "High"], False),
+    "CMMC 2.0": ("CMMC 2.0: Level 1 (FAR 52.204-21), Level 2 (SP 800-171 r2, 110), Level 3 (24 SP 800-172 requirements)",
+                 "L2 links come from the 800-171 r3 requirement with the same number, or its r3 successor when r3 withdrew it (derived). L3 links are NIST's own (authoritative). Level 1 is 17 practices in the CMMC 2.0 model and 15 FAR requirements in 32 CFR 170; verify the L1 and L3 lists against 32 CFR 170.",
+                 ["Practice ID", "L1 FAR ref", "Level 1", "Level 2", "Level 3", "Via 800-171 r3"], False),
+    "GDPR": ("EU GDPR (Regulation 2016/679): security and accountability articles",
+             "Article numbers and short titles; the regulation is free on EUR-Lex. 800-53 links are INFERRED. Most privacy articles map to the PT family, which GovRAMP Moderate does not include, so they show No mapped control in register.",
+             [], False),
     "ISO 27001 Annex A": ("ISO/IEC 27001:2022 Annex A (93 controls) and Statement of Applicability",
                           "IDs and paraphrased titles only (ISO text is copyrighted). Primary 800-53 links are analyst-inferred and checked against NIST OLIR; the derived column shows every link implied by the CSF 2.0 join.",
                           ["CSF 2.0 Subcategories (OLIR)"], True),
@@ -355,6 +410,17 @@ FRAMEWORK_META = {
 
 
 # ------------------------------------------------------------------------------- other tabs
+
+
+def rename_tier_tabs(wb):
+    """Show the program in the GovRAMP tier tab names. Idempotent; no formula refers to these tab names."""
+    for old, new in TIER_RENAMES.items():
+        if old in wb.sheetnames and new not in wb.sheetnames:
+            wb[old].title = new
+    for tab, cells in TIER_HEADER_CELLS.items():
+        for ref in cells:
+            if wb[tab][ref].value in TIER_RENAMES:
+                wb[tab][ref].value = TIER_RENAMES[wb[tab][ref].value]
 
 
 def write_ccm(wb, styles, olir):
@@ -468,9 +534,13 @@ def extend_crosswalk(wb, styles, reg, olir):
 
     iso, s171, pci, cis, hip = (rev("ISO 27001 Annex A"), rev("NIST 800-171 r3"), rev("PCI DSS 4.0.1"),
                                 rev("CIS v8.1"), rev("HIPAA Security"))
+    cmmc, gdpr = rev("CMMC 2.0"), rev("GDPR")
+    tx1 = {r["id"] for r in reg["TX-RAMP L1"]}
+    fed = {r["id"]: r["extras"] for r in reg["FedRAMP Rev5"]}
     heads = ["800-53B Low", "800-53B Moderate", "800-53B High", "CSF 2.0 (authoritative)",
              "ISO 27001 Annex A (inferred primary)", "800-171 r3 (authoritative)", "PCI DSS (derived)",
-             "CIS v8.1 (derived)", "HIPAA (inferred)"]
+             "CIS v8.1 (derived)", "HIPAA (inferred)", "TX-RAMP L1", "FedRAMP LI-SaaS (tailoring)", "FedRAMP Low",
+             "FedRAMP Moderate", "FedRAMP High", "CMMC 2.0 (L2 derived, L3 authoritative)", "GDPR (inferred)"]
     start = 15  # column O, right after the template's last Crosswalk column (N)
     ws.cell(3, start, f"Generated columns ({PACK}): see Mapping Sources for basis").font = Font(italic=True)
     for i, h in enumerate(heads):
@@ -483,16 +553,39 @@ def extend_crosswalk(wb, styles, reg, olir):
         b = base.get(cid, {})
         vals = [b.get("low", ""), b.get("moderate", ""), b.get("high", ""),
                 "; ".join(sorted(csf_by.get(cid, []))), "; ".join(iso.get(cid, [])), "; ".join(s171.get(cid, [])),
-                "; ".join(pci.get(cid, [])), "; ".join(cis.get(cid, [])), "; ".join(hip.get(cid, []))]
+                "; ".join(pci.get(cid, [])), "; ".join(cis.get(cid, [])), "; ".join(hip.get(cid, [])),
+                "Yes" if cid in tx1 else "", *fed.get(cid, ["", "", "", ""]),
+                "; ".join(cmmc.get(cid, [])), "; ".join(gdpr.get(cid, []))]
         for i, v in enumerate(vals):
             ws.cell(r, start + i, v or None)
     ws.auto_filter.ref = f"A4:{get_column_letter(start + len(heads) - 1)}325"
 
 
+# Dashboard rows: (label, tab, column whose non-blank cells select the rows, or None for every row)
+DASHBOARD_ROWS = [
+    ("TX-RAMP L1", "TX-RAMP L1", None),
+    ("FedRAMP LI-SaaS", "FedRAMP Rev5", "LI-SaaS (tailoring)"),
+    ("FedRAMP Low", "FedRAMP Rev5", "Low"),
+    ("FedRAMP Moderate", "FedRAMP Rev5", "Moderate"),
+    ("FedRAMP High", "FedRAMP Rev5", "High"),
+    ("CMMC Level 1", "CMMC 2.0", "Level 1"),
+    ("CMMC Level 2", "CMMC 2.0", "Level 2"),
+    ("CMMC Level 3 (800-172 only)", "CMMC 2.0", "Level 3"),
+    ("ISO 27001 Annex A", "ISO 27001 Annex A", None),
+    ("ISO 27001 Clauses", "ISO 27001 Clauses", None),
+    ("NIST CSF 2.0", "NIST CSF 2.0", None),
+    ("NIST 800-171 r3", "NIST 800-171 r3", None),
+    ("PCI DSS 4.0.1", "PCI DSS 4.0.1", None),
+    ("CIS v8.1", "CIS v8.1", None),
+    ("HIPAA Security", "HIPAA Security", None),
+    ("GDPR", "GDPR", None),
+]
+
+
 def extend_dashboard(wb, styles, lasts: dict[str, int]):
     ws = wb["Dashboard"]
     top = 39
-    for r in range(top, top + 30):
+    for r in range(top, top + 60):
         for c in range(1, 10):
             ws.cell(r, c).value = None
     ws.cell(top - 1, 1, f"Derived framework readiness ({PACK}, generated)").font = copy(ws["A4"].font)
@@ -509,15 +602,20 @@ def extend_dashboard(wb, styles, lasts: dict[str, int]):
             c = ws.cell(r, i, h or None)
             c.font, c.fill, c.alignment, c.border = copy(src.font), copy(src.fill), copy(src.alignment), copy(src.border)
         r += 1
-        for tab, last in lasts.items():
+        for label_, tab, filt in DASHBOARD_ROWS:
+            last = lasts[tab]
             hdr = [wb[tab].cell(4, c).value for c in range(1, wb[tab].max_column + 1)]
             col = get_column_letter(hdr.index(f"Derived Status ({sys_})") + 1)
             rng = f"'{tab}'!${col}$5:${col}${last}"
-            ws.cell(r, 1, tab)
-            ws.cell(r, 2, f"=COUNTA('{tab}'!$A$5:$A${last})")
+            sel = ""
+            if filt:
+                fc = get_column_letter(hdr.index(filt) + 1)
+                sel = f",'{tab}'!${fc}$5:${fc}${last},\"<>\""
+            ws.cell(r, 1, label_)
+            ws.cell(r, 2, f"=COUNTIFS('{tab}'!$A$5:$A${last},\"<>\"{sel})")
             for i, label in enumerate(["Met (derived)", "Partial (derived)", "Gap (derived)", "Not Assessed",
                                        "No mapped control in register"], 3):
-                ws.cell(r, i, f'=COUNTIF({rng},"{label}")')
+                ws.cell(r, i, f'=COUNTIFS({rng},"{label}"{sel})')
             ws.cell(r, 9, f"=IF(B{r}=0,0,C{r}/B{r})").number_format = "0%"
             r += 1
         r += 1
@@ -527,7 +625,10 @@ def append_readme(wb):
     ws = wb["README"]
     lines = [
         "", f"Framework extension ({PACK}, generated by compliance-automation/control-crosswalk)",
-        "New tabs: ISO 27001 Annex A (with SoA columns), ISO 27001 Clauses, NIST CSF 2.0, NIST 800-171 r3, PCI DSS 4.0.1, "
+        "GovRAMP tier tabs are renamed to show the program: GovRAMP Snapshot (40), GovRAMP Core (60), GovRAMP Ready (80), "
+        "GovRAMP Authorized (319). Their content and formulas are unchanged.",
+        "New tabs: TX-RAMP L1, FedRAMP Rev5 (LI-SaaS, Low, Moderate, High), CMMC 2.0 (Levels 1 to 3), GDPR, "
+        "ISO 27001 Annex A (with SoA columns), ISO 27001 Clauses, NIST CSF 2.0, NIST 800-171 r3, PCI DSS 4.0.1, "
         "CIS v8.1, HIPAA Security, CCM Domains, Assessments, Assessment Map, Mapping Sources.",
         "Each framework row lists mapped NIST 800-53 controls. Met (A/B) counts how many of those are Met in the Control "
         "Register, so readiness flows from the single source of truth. Derived status is an indicator, not an audit result.",
@@ -550,7 +651,7 @@ def append_changelog(wb, today: str):
         if ws.cell(r, 2).value == "build_crosswalk.py" and ws.cell(r, 1).value == today:
             return
         r += 1
-    vals = [today, "build_crosswalk.py", ", ".join(GENERATED_TABS[:8]) + ", Crosswalk, Dashboard",
+    vals = [today, "build_crosswalk.py", ", ".join(GENERATED_TABS[:11]) + ", tier tab names, Crosswalk, Dashboard",
             "", "Added or refreshed generated framework, assessment and source tabs", f"Generated ({PACK}); review with Nana"]
     for j, v in enumerate(vals, 1):
         ws.cell(r, j, v)
@@ -564,6 +665,7 @@ def build(src: Path, dst: Path, today: str | None = None) -> dict:
     for need in ("Control Register", "Crosswalk", "Dashboard", "README", "Change Log", "Lists"):
         if need not in wb.sheetnames:
             raise SystemExit(f"input workbook is missing the '{need}' tab; is this the crosswalk template?")
+    rename_tier_tabs(wb)
     styles = header_styles(wb)
     catalog = control_catalog()
     olir, notes = load_olir(catalog)

@@ -38,26 +38,35 @@ assessments:
     access: Public
     used_for: Cloud services sold to US federal agencies
     structure: Low, Moderate, High and LI-SaaS baselines; SSP, SAP, SAR, POA&M packages
-    mapping_basis: authoritative via 800-53B baselines; FedRAMP-specific additions and parameters are not tracked here
+    mapping_basis: authoritative via the FedRAMP Rev 5 baseline workbook (FedRAMP Rev5 tab); FedRAMP parameters are not tracked here. The workbook is marked legacy pending the 2026 Consolidated Rules
     verify: true
   - id: GovRAMP
     name: GovRAMP (formerly StateRAMP) Snapshot, Core, Ready, Authorized
     publisher: GovRAMP
-    version_tracked: Already in the workbook (Control Register tiers)
+    version_tracked: Already in the workbook (Control Register tiers; tabs named GovRAMP Snapshot (40) and so on)
     access: Public matrices
     used_for: State and local government cloud procurement
     structure: Tiered subsets of the 800-53 Moderate baseline
     mapping_basis: authoritative (already in the template)
     verify: false
   - id: TX-RAMP
-    name: Texas Risk and Authorization Management Program, Level 2
+    name: Texas Risk and Authorization Management Program, Levels 1 and 2
     publisher: Texas DIR
-    version_tracked: Already in the workbook
+    version_tracked: TX-RAMP 2.0 baselines (Nov 2022); L2 in the template, L1 added as a generated tab
     access: Public baselines
     used_for: Cloud services sold to Texas state agencies
     structure: Level 1 and Level 2 subsets of 800-53
-    mapping_basis: authoritative (already in the template)
-    verify: false
+    mapping_basis: authoritative (TX-RAMP 2.0 baseline workbook)
+    verify: true
+  - id: CMMC
+    name: Cybersecurity Maturity Model Certification 2.0, Levels 1 to 3
+    publisher: US Department of Defense (32 CFR Part 170)
+    version_tracked: Final rule (Oct 2024); L2 on SP 800-171 Rev 2, L3 on 24 SP 800-172 requirements
+    access: Public
+    used_for: Defense contractors handling FCI (L1) or CUI (L2, L3)
+    structure: Self-assessment (L1, some L2), C3PAO assessment (L2), DIBCAC assessment (L3)
+    mapping_basis: L2 derived via SP 800-171 r3 source controls; L3 authoritative via NIST CPRT
+    verify: true
   - id: SOC2
     name: SOC 2 report (AICPA Trust Services Criteria)
     publisher: AICPA

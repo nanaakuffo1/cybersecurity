@@ -40,7 +40,7 @@ sources:
     file: data/frameworks/nist-sp800-171r3.csv
     license: US Government work
     basis_direct: authoritative
-    caveat: CMMC Level 2 assesses SP 800-171 Rev 2 (110 requirements), not Rev 3 (97). Rev 2 is not loaded yet.
+    caveat: CMMC Level 2 assesses SP 800-171 Rev 2 (110 requirements), not Rev 3 (97). The CMMC tab reaches 800-53 through the r3 requirement with the same number or its r3 successor.
   - id: CPRT-800-66R2
     title: NIST SP 800-66r2 HIPAA Security Rule elements (CPRT export)
     publisher: NIST
@@ -64,7 +64,42 @@ sources:
     publisher: Center for Internet Security
     file: data/frameworks/cis-controls-v8.1.csv
     license: CC BY-NC-SA 4.0. Control numbers and paraphrased names only.
+  - id: FEDRAMP-REV5
+    title: FedRAMP Security Controls Baseline workbook (Rev 5; LI-SaaS, Low, Moderate, High)
+    publisher: GSA FedRAMP PMO
+    url: https://www.fedramp.gov/legacy/assets/LEGACY%20FedRAMP_Security_Controls_Baseline.xlsx
+    retrieved: 2026-12-05
+    file: data/frameworks/fedramp-rev5-baselines.csv
+    license: US Government work
+    basis_direct: authoritative
+    caveat: FedRAMP marks this workbook LEGACY (notice dated June 23, 2026). It is being replaced by the FedRAMP Consolidated Rules for 2026 (https://fedramp.gov/2026). Verify baselines before relying on them.
+  - id: TXRAMP-2.0
+    title: TX-RAMP 2.0 Control Baselines (Level 1 and Level 2)
+    publisher: Texas Department of Information Resources
+    url: https://dir.texas.gov/sites/default/files/2022-11/TX-RAMP%202.0%20Control%20Baselines.xlsx
+    retrieved: 2026-12-05
+    file: data/frameworks/txramp-2.0-baselines.csv
+    license: Texas state government publication
+    basis_direct: authoritative
+    caveat: Baselines dated Nov 14, 2022. TX-RAMP Program Manual 4.0 (Feb 2026) exists; check whether the baselines changed with it. Level 2 also matches the template's own TX-RAMP L2 column.
+  - id: CMMC-2.0
+    title: CMMC 2.0 levels (32 CFR Part 170) with SP 800-171 Rev 2 and SP 800-172 requirement numbers
+    publisher: US Department of Defense; NIST (SP 800-171 r3 catalog, SP 800-172 CPRT export)
+    url: https://csrc.nist.gov/extensions/nudp/services/json/nudp/framework/version/SP_800_172_1_0_0/export/json?element=all
+    retrieved: 2026-12-05
+    file: data/frameworks/cmmc-2.0.csv
+    license: US Government work
+    basis_direct: authoritative for Level 3 (800-172 to 800-53 links from NIST CPRT); derived for Level 2 (via 800-171 r3)
+    caveat: Level 1 list (17 practices, FAR 52.204-21) and Level 3 list (24 SP 800-172 requirements) were written from knowledge of 32 CFR 170 and need checking against the eCFR text. Six r2 requirements withdrawn in r3 with no successor (3.5.6, 3.5.8, 3.5.9, 3.7.1, 3.13.2, 3.13.14) use inferred links.
+  - id: GDPR
+    title: Regulation (EU) 2016/679 (GDPR) article numbers and short titles
+    publisher: European Union
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+    file: data/frameworks/gdpr.csv, data/mappings/gdpr-to-nist-800-53r5.csv
+    license: Free to read and reuse (EUR-Lex). Article numbers and short titles only.
+    basis_direct: inferred
+    caveat: No official GDPR to 800-53 mapping is loaded. Article titles written from knowledge, not fetched; verify on EUR-Lex.
   - id: ANALYST
     title: Analyst inference (Claude, for Nana's review)
-    file: data/mappings/hipaa-to-nist-800-53r5.csv, data/assessments/topic-hub.csv
+    file: data/mappings/hipaa-to-nist-800-53r5.csv, data/mappings/gdpr-to-nist-800-53r5.csv, data/assessments/topic-hub.csv
     basis_direct: inferred
