@@ -1,9 +1,0 @@
-AUTH_METHOD;TIMESTAMP;ACCOUNT_UID;PROVIDER;CHECK_ID;STATUS;STATUS_EXTENDED;MUTED;SEVERITY;RESOURCE_UID;RESOURCE_NAME;REGION
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;iam_root_mfa_enabled;FAIL;MFA is not enabled for root account.;False;critical;arn:aws:iam::123456789012:root;<root_account>;us-east-1
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;iam_no_root_access_key;PASS;Root has no access keys.;False;critical;arn:aws:iam::123456789012:root;<root_account>;us-east-1
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;iam_user_mfa_enabled_console_access;FAIL;User bob.example has console access without MFA.;False;high;arn:aws:iam::123456789012:user/bob.example;bob.example;us-east-1
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;iam_user_mfa_enabled_console_access;PASS;User alice.example has MFA.;False;high;arn:aws:iam::123456789012:user/alice.example;alice.example;us-east-1
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;iam_rotate_access_key_90_days;PASS;Keys rotated.;False;medium;arn:aws:iam::123456789012:user/svc-backup;svc-backup;us-east-1
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;iam_user_accesskey_unused;FAIL;Key unused 120 days.;True;medium;arn:aws:iam::123456789012:user/old-svc;old-svc;us-east-1
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;cloudtrail_multi_region_enabled;PASS;Trail enabled.;False;high;arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail;org-trail;us-east-1
-profile: synthetic;2026-12-01 00:00:00;123456789012;aws;s3_bucket_public_access;FAIL;Unmapped check.;False;high;arn:aws:s3:::example-synthetic-bucket;example-synthetic-bucket;us-east-1

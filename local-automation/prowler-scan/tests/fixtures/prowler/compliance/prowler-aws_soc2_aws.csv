@@ -1,5 +1,0 @@
-PROVIDER;DESCRIPTION;ACCOUNTID;REGION;ASSESSMENTDATE;REQUIREMENTS_ID;REQUIREMENTS_DESCRIPTION;STATUS;STATUSEXTENDED;RESOURCEID;CHECKID;MUTED;RESOURCENAME;FRAMEWORK;NAME
-aws;SOC2;123456789012;us-east-1;2026-12-01;cc_6_1;Logical access security;FAIL;Root MFA off;arn:aws:iam::123456789012:root;iam_root_mfa_enabled;False;<root_account>;SOC2;SOC2
-aws;SOC2;123456789012;us-east-1;2026-12-01;cc_6_1;Logical access security;PASS;Ok;arn:aws:iam::123456789012:root;iam_no_root_access_key;False;<root_account>;SOC2;SOC2
-aws;SOC2;123456789012;us-east-1;2026-12-01;cc_7_2;Monitoring;PASS;Trail on;org-trail;cloudtrail_multi_region_enabled;False;org-trail;SOC2;SOC2
-aws;SOC2;123456789012;us-east-1;2026-12-01;cc_1_3;Manual requirement;MANUAL;Manual check;;manual;False;;SOC2;SOC2

@@ -1,0 +1,62 @@
+id,safeguard,level,title
+164.308(a)(1),Administrative,Standard,Security Management Process
+164.308(a)(1)(ii)(A),Administrative,Implementation specification,Risk Analysis
+164.308(a)(1)(ii)(B),Administrative,Implementation specification,Risk Management
+164.308(a)(1)(ii)(C),Administrative,Implementation specification,Sanction Policy
+164.308(a)(1)(ii)(D),Administrative,Implementation specification,Information System Activity Review
+164.308(a)(2),Administrative,Standard,Assigned Security Responsibility
+164.308(a)(3),Administrative,Standard,Workforce Security
+164.308(a)(3)(ii)(A),Administrative,Implementation specification,Authorization and/or Supervision
+164.308(a)(3)(ii)(B),Administrative,Implementation specification,Workforce Clearance Procedure
+164.308(a)(3)(ii)(C),Administrative,Implementation specification,Termination Procedures
+164.308(a)(4),Administrative,Standard,Information Access Management
+164.308(a)(4)(ii)(A),Administrative,Implementation specification,Isolating Health Care Clearinghouse Function
+164.308(a)(4)(ii)(B),Administrative,Implementation specification,Access Authorization
+164.308(a)(4)(ii)(C),Administrative,Implementation specification,Access Establishment and Modification
+164.308(a)(5),Administrative,Standard,Security Awareness and Training
+164.308(a)(5)(ii)(A),Administrative,Implementation specification,Security Reminders
+164.308(a)(5)(ii)(B),Administrative,Implementation specification,Protection from Malicious Software
+164.308(a)(5)(ii)(C),Administrative,Implementation specification,Log-in Monitoring
+164.308(a)(5)(ii)(D),Administrative,Implementation specification,Password Management
+164.308(a)(6),Administrative,Standard,Security Incident Procedures
+164.308(a)(6)(ii),Administrative,Implementation specification,Response and Reporting
+164.308(a)(7),Administrative,Standard,Contingency Plan
+164.308(a)(7)(ii)(A),Administrative,Implementation specification,Data Backup Plan
+164.308(a)(7)(ii)(B),Administrative,Implementation specification,Disaster Recovery Plan
+164.308(a)(7)(ii)(C),Administrative,Implementation specification,Emergency Mode Operation Plan
+164.308(a)(7)(ii)(D),Administrative,Implementation specification,Testing and Revision Procedure
+164.308(a)(7)(ii)(E),Administrative,Implementation specification,Applications and Data Criticality Analysis
+164.308(a)(8),Administrative,Standard,Evaluation
+164.308(b)(1),Administrative,Standard,Business Associate Contracts and Other Arrangements
+164.308(b)(4),Administrative,Implementation specification,Written Contract or Other Arrangement
+164.310(a),Physical,Standard,Facility Access Controls
+164.310(a)(2)(i),Physical,Implementation specification,Contingency Operations
+164.310(a)(2)(ii),Physical,Implementation specification,Facility Security Plan
+164.310(a)(2)(iii),Physical,Implementation specification,Access Control and Validation Procedures
+164.310(a)(2)(iv),Physical,Implementation specification,Maintenance Records
+164.310(b),Physical,Standard,Workstation Use
+164.310(c),Physical,Standard,Workstation Security
+164.310(d),Physical,Standard,Device and Media Controls
+164.310(d)(2)(i),Physical,Implementation specification,Disposal
+164.310(d)(2)(ii),Physical,Implementation specification,Media Re-use
+164.310(d)(2)(iii),Physical,Implementation specification,Accountability
+164.310(d)(2)(iv),Physical,Implementation specification,Data Backup and Storage
+164.312(a),Technical,Standard,Access Control
+164.312(a)(2)(i),Technical,Implementation specification,Unique User Identification
+164.312(a)(2)(ii),Technical,Implementation specification,Emergency Access Procedure
+164.312(a)(2)(iii),Technical,Implementation specification,Automatic Logoff
+164.312(a)(2)(iv),Technical,Implementation specification,Encryption and Decryption
+164.312(b),Technical,Standard,Audit Controls
+164.312(c),Technical,Standard,Integrity
+164.312(c)(2),Technical,Implementation specification,Mechanism to Authenticate Electronic Protected Health Information
+164.312(d),Technical,Standard,Person or Entity Authentication
+164.312(e)(1),Technical,Standard,Transmission Security
+164.312(e)(2)(i),Technical,Implementation specification,Integrity Controls
+164.312(e)(2)(ii),Technical,Implementation specification,Encryption
+164.314(a),Organizational,Standard,Business Associate Contracts or Other Arrangements
+164.314(b),Organizational,Standard,Requirements for Group Health Plans
+164.316(a),Policies and documentation,Standard,Policies and Procedures
+164.316(b),Policies and documentation,Standard,Documentation
+164.316(b)(2)(i),Policies and documentation,Implementation specification,Time Limit
+164.316(b)(2)(ii),Policies and documentation,Implementation specification,Availability
+164.316(b)(2)(iii),Policies and documentation,Implementation specification,Updates
