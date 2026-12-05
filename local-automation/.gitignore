@@ -1,0 +1,40 @@
+# local-automation: nothing produced by a run may be committed.
+# Scripts write to an approved location outside this folder (enforced in code).
+# These patterns are a second line of defense in case a copy is ever pasted back.
+
+# Evidence and exports
+*.csv
+*.json
+*.jsonl
+*.xlsx
+*.xls
+*.txt
+*.log
+*.zip
+*.gz
+output/
+results/
+evidence/
+aws-iam-audit_*/
+entra-id-evidence_*/
+
+# Credentials and local config, never in the repo
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+credentials
+config.local*
+
+# Python and editor noise
+__pycache__/
+*.pyc
+.venv/
+
+# Synthetic test fixtures and documented policy templates are allowed
+!**/tests/fixtures/**
+!aws-iam-audit/iam-audit-readonly-policy.json
+!prowler-scan/control-map.csv
+!grc-findings/schema/finding.schema.json
+!api-inventory/api-inventory-readonly-policy.json

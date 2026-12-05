@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ApiInventoryReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "apigateway:GET",
+        "appsync:ListGraphqlApis",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "elasticloadbalancing:DescribeListeners",
+        "elasticloadbalancing:DescribeLoadBalancerAttributes",
+        "wafv2:GetWebACLForResource",
+        "lambda:ListFunctions",
+        "lambda:ListFunctionUrlConfigs",
+        "cloudfront:ListDistributions",
+        "cloudfront:GetDistributionConfig",
+        "ec2:DescribeRegions"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
