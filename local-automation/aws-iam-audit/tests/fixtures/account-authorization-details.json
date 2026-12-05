@@ -1,0 +1,47 @@
+{
+  "UserDetailList": [
+    {"UserName": "alice.example", "Arn": "arn:aws:iam::123456789012:user/alice.example",
+     "GroupList": ["platform-admins"], "AttachedManagedPolicies": [], "UserPolicyList": []},
+    {"UserName": "bob.example", "Arn": "arn:aws:iam::123456789012:user/bob.example",
+     "GroupList": [], "AttachedManagedPolicies": [], "UserPolicyList": [
+       {"PolicyName": "bob-inline", "PolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%22iam%3A%2A%22%2C%22Resource%22%3A%22%2A%22%7D%5D%7D"}
+     ]},
+    {"UserName": "svc-backup", "Arn": "arn:aws:iam::123456789012:user/svc-backup",
+     "GroupList": [], "AttachedManagedPolicies": [
+       {"PolicyName": "AmazonS3ReadOnlyAccess", "PolicyArn": "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"}
+     ], "UserPolicyList": []}
+  ],
+  "GroupDetailList": [
+    {"GroupName": "platform-admins", "Arn": "arn:aws:iam::123456789012:group/platform-admins",
+     "AttachedManagedPolicies": [
+       {"PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"}
+     ], "GroupPolicyList": []}
+  ],
+  "RoleDetailList": [
+    {"RoleName": "break-glass-admin", "Arn": "arn:aws:iam::123456789012:role/break-glass-admin", "Path": "/",
+     "CreateDate": "2024-02-01T00:00:00+00:00", "RoleLastUsed": {},
+     "AttachedManagedPolicies": [
+       {"PolicyName": "custom-full-access", "PolicyArn": "arn:aws:iam::123456789012:policy/custom-full-access"}
+     ], "RolePolicyList": []},
+    {"RoleName": "app-reader", "Arn": "arn:aws:iam::123456789012:role/app-reader", "Path": "/",
+     "CreateDate": "2025-01-01T00:00:00+00:00", "RoleLastUsed": {"LastUsedDate": "2026-11-30T12:00:00+00:00", "Region": "us-east-1"},
+     "AttachedManagedPolicies": [], "RolePolicyList": [
+       {"PolicyName": "read-only", "PolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": "*"}]}}
+     ]},
+    {"RoleName": "old-migration-role", "Arn": "arn:aws:iam::123456789012:role/old-migration-role", "Path": "/",
+     "CreateDate": "2023-01-01T00:00:00+00:00", "RoleLastUsed": {"LastUsedDate": "2025-06-01T00:00:00+00:00"},
+     "AttachedManagedPolicies": [], "RolePolicyList": []},
+    {"RoleName": "AWSServiceRoleForSupport", "Arn": "arn:aws:iam::123456789012:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport",
+     "Path": "/aws-service-role/support.amazonaws.com/", "CreateDate": "2020-01-01T00:00:00+00:00", "RoleLastUsed": {},
+     "AttachedManagedPolicies": [], "RolePolicyList": []}
+  ],
+  "Policies": [
+    {"PolicyName": "custom-full-access", "Arn": "arn:aws:iam::123456789012:policy/custom-full-access",
+     "DefaultVersionId": "v2", "PolicyVersionList": [
+       {"VersionId": "v2", "IsDefaultVersion": true,
+        "Document": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}},
+       {"VersionId": "v1", "IsDefaultVersion": false,
+        "Document": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:*", "Resource": "*"}]}}
+     ]}
+  ]
+}
