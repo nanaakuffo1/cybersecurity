@@ -1,4 +1,0 @@
-# Pinned for the doc-control workflow. Pack v1.0.
-pyyaml==6.0.3
-jsonschema==4.26.0
-pytest==8.4.2

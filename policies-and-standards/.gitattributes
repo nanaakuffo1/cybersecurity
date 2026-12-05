@@ -1,4 +1,0 @@
-# Keep line endings stable so the SHA-256 in index.json matches on every platform.
-*.md text eol=lf
-*.json text eol=lf
-*.yaml text eol=lf
