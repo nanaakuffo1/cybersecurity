@@ -17,7 +17,7 @@ Risk level: medium. The workflow adds a job with `contents: write` that pushes g
 | 2 | Medium | policies-and-standards/documents/ | Starter documents are synthetic and left as `draft` 0.1.0. Content (roles, timelines such as one business day removal, 90 day inactivity, 3 year retention) is a reasonable default, not a verified requirement for any organization. | Flag anything unverified |
 | 3 | Low | policies-and-standards/scripts/doccontrol.py:244 | Overdue reviews are warnings on pull requests and errors only on the weekly run (`--fail-on-overdue`), so an unrelated edit is not blocked by another document's overdue review. | Design choice to confirm |
 | 4 | Low | policies-and-standards/scripts/doccontrol.py:43 | Control ids are checked against the crosswalk catalog CSV. If that file moves, the check falls back to format only and prints a warning rather than failing. | Absence is not proof |
-| 5 | Low | policies-and-standards/index.json:1 | GRC platform consumption (file, API or database) and 800-53 as the mapping framework are defaults, not confirmed by Nana. | Flag anything unverified |
+| 5 | Low | policies-and-standards/index.json:1 | GRC platform consumption (file, API or database) is a default, not confirmed. 800-53 r5 mapping confirmed by Nana Dec 5. | Flag anything unverified |
 | 6 | Info | policies-and-standards/.gitattributes:1 | Forces LF so the SHA-256 per document in index.json matches across Windows and Linux checkouts. | Evidence integrity |
 
 ## Checks run

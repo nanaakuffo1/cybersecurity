@@ -93,4 +93,4 @@ The full steps are in PRO-001. In short: branch, edit, bump the version, add a c
 
 `format: doccontrol-index/v1`. One entry per document with its metadata, `children`, `path` (relative to this folder), the file's SHA-256, and the change log, plus a `controls` map from each 800-53 id to the documents that cite it. It holds no dates computed from today, so it only changes when a document changes.
 
-Open items: how GRC platform will consume the index (file, API or database) is not decided yet, and mapping to 800-53 is the default until Nana confirms it.
+Open item: how GRC platform will consume the index (file, API or database) is not decided yet. NIST SP 800-53 r5 is the confirmed mapping framework.
