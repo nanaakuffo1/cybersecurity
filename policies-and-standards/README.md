@@ -93,4 +93,4 @@ The full steps are in PRO-001. In short: branch, edit, bump the version, add a c
 
 `format: doccontrol-index/v1`. One entry per document with its metadata, `children`, `path` (relative to this folder), the file's SHA-256, and the change log, plus a `controls` map from each 800-53 id to the documents that cite it. It holds no dates computed from today, so it only changes when a document changes.
 
-Open item: how GRC platform will consume the index (file, API or database) is not decided yet. NIST SP 800-53 r5 is the confirmed mapping framework.
+Decided Dec 5: GRC platform reads this JSON file as its interface (it may later load it into its own database or put an API in front of it; git stays the source of truth). NIST SP 800-53 r5 is the confirmed mapping framework.
