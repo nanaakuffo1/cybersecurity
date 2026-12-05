@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/nanaakuffo1/cybersecurity/policies-and-standards/schema/document.schema.json",
+  "title": "Controlled document metadata",
+  "description": "YAML front matter carried by every policy, standard and procedure. Pack v1.0. Cross-document rules (parents, duplicates, overdue reviews) are enforced by scripts/doccontrol.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "title",
+    "owner",
+    "approver",
+    "version",
+    "status",
+    "effective_date",
+    "next_review_date",
+    "parent",
+    "controls",
+    "change_log"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(POL|STD|PRO)-[0-9]{3}$",
+      "description": "Stable document id. Prefix matches type: POL policy, STD standard, PRO procedure."
+    },
+    "type": {
+      "enum": ["policy", "standard", "procedure"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Role accountable for the content. Use a role, not a person's name."
+    },
+    "approver": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Role that approves new versions."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Semantic version. Major: change of intent or scope. Minor: new or changed requirement wording. Patch: typo or formatting."
+    },
+    "status": {
+      "enum": ["draft", "in-review", "approved", "retired"]
+    },
+    "effective_date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "next_review_date": {
+      "type": ["string", "null"],
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "parent": {
+      "type": ["string", "null"],
+      "pattern": "^(POL|STD)-[0-9]{3}$",
+      "description": "Id of the document this one implements. Null for policies."
+    },
+    "controls": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}-[0-9]{1,2}(\\([0-9]{1,2}\\))?$",
+        "description": "NIST SP 800-53 Rev 5 control id, same key as the control crosswalk (for example AC-2 or AC-6(7))."
+      }
+    },
+    "change_log": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "date", "author", "summary"],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "author": {"type": "string", "minLength": 2},
+          "summary": {"type": "string", "minLength": 3}
+        }
+      }
+    }
+  }
+}
