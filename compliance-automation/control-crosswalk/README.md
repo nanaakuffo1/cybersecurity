@@ -54,6 +54,10 @@ ISO Annex A uses an inferred primary list because the CSF join alone is too broa
 
 The NIST source is the CSF 2.0 informative reference workbook, which carries references submitted by ISO, PCI SSC, CIS and CSA themselves. No control text from ISO, PCI, CIS, CSA or Shared Assessments is reproduced: IDs and short paraphrased titles only.
 
+## Automated evidence
+
+[local-automation/crosswalk-evidence](../../local-automation/crosswalk-evidence/) reads GRC Findings from Prowler and aws-iam-audit runs and adds automated result, coverage and evidence columns to a copy of this workbook on the work machine. Manual status still drives readiness unless you accept a result. Filled-in copies stay in the approved evidence location, never in this repo.
+
 ## Rebuild
 
 ```bash
@@ -77,7 +81,7 @@ To refresh a workbook you have already filled in, pass it as `--in` and write to
 5. **CCM version**: NIST's references use CCM v4.0. CSA may have released v4.1; check before quoting CCM IDs to a customer.
 6. **Register vs NIST Moderate**: IA-2(12), IA-8(1) and SA-4(10) are in the NIST 800-53B Moderate baseline but not in the Control Register. The register follows GovRAMP, so this may be intended. Not changed.
 7. **Source anomalies**: NIST's ISO references include clause "6.11" and "6.13", read as 6.1.1 and 6.1.3, and family-level 800-53 references ("CP", "IR", "PT") that the generator expands to the family's base controls. All are listed on the Mapping Sources tab after each build.
-8. **Prowler**: `local-automation/prowler-scan/control-map.csv` (PR #1, not merged) already keys Prowler checks to 800-53 IDs. Once merged, a Prowler evidence column can join on Control ID in the Crosswalk tab.
+8. **Prowler**: done. `local-automation/crosswalk-evidence` joins Prowler and aws-iam-audit findings to the Control Register by 800-53 ID (see Automated evidence above).
 9. **FedRAMP source is legacy**: FedRAMP marks its Rev 5 baseline workbook LEGACY (June 23, 2026) and points to the 2026 Consolidated Rules. Counts here (Low 156, Moderate 323, High 410) are from that workbook. CA-8(2) is FedRAMP Moderate but not in the GovRAMP register.
 10. **TX-RAMP version**: baselines are TX-RAMP 2.0 (Nov 2022). TX-RAMP Program Manual 4.0 (Feb 2026) exists; check whether the control lists changed.
 11. **GDPR**: links are inferred and most land in the PT (privacy) family, which GovRAMP Moderate does not include, so many GDPR rows show "No mapped control in register". Article titles were written from knowledge; check them on EUR-Lex. GDPR obligations are legal as well as technical, so derived status says little about compliance.
