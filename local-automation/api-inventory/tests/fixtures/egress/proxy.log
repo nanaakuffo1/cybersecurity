@@ -1,6 +1,0 @@
-2026-12-01T09:00:00Z 10.0.0.21 CONNECT api.openai.com:443 200
-2026-12-01T09:01:00Z 10.0.0.22 CONNECT api.anthropic.com:443 200
-2026-12-01T09:02:00Z 10.0.0.23 GET https://chatgpt.com/backend-api/conversation 200
-2026-12-01T09:03:00Z 10.0.0.21 CONNECT myorg-eastus.openai.azure.com:443 200
-2026-12-01T09:04:00Z 10.0.0.24 CONNECT www.example.com:443 200
-2026-12-01T09:05:00Z 10.0.0.21 CONNECT api.openai.com:443 200

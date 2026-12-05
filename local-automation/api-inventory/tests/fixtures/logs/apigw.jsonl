@@ -1,3 +1,0 @@
-{"requestId":"r1","requestTime":"2026-12-01T12:00:00Z","httpMethod":"GET","resourcePath":"/orders/{orderId}","path":"/prod/orders/987","status":"200","domainName":"a1b2c3d4e5.execute-api.us-east-1.amazonaws.com"}
-{"requestId":"r2","requestTime":"2026-12-01T12:01:00Z","httpMethod":"GET","path":"/orders/550e8400-e29b-41d4-a716-446655440000","status":"200","domainName":"a1b2c3d4e5.execute-api.us-east-1.amazonaws.com"}
-{"requestId":"r3","requestTime":"2026-12-01T12:02:00Z","httpMethod":"PUT","path":"/orders/987/refund","status":"200","domainName":"a1b2c3d4e5.execute-api.us-east-1.amazonaws.com"}

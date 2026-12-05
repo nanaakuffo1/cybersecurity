@@ -10,7 +10,6 @@ Scripts built here, run somewhere else. Each script in this folder is designed t
 | [entra-id-evidence](entra-id-evidence/) | Read-only Entra ID evidence export: users and sign-in activity, MFA registration, Conditional Access, admin roles | PowerShell 7 + Microsoft Graph | CSV and JSON exports, summary, SHA-256 manifest |
 | [prowler-scan](prowler-scan/) | Read-only Prowler scan (AWS, Azure, M365) with SOC 2, NIST 800-53, CIS, ISO 27001 reports, rolled up to the runbook controls | Python wrapper + Prowler | Prowler CSV, OCSF JSON, HTML, compliance CSVs, control evidence summary, SHA-256 manifest |
 | [grc-findings](grc-findings/) | Converts aws-iam-audit and prowler-scan runs into GRC Findings (one JSON per resource, SOC 2 and NIST 800-53 control IDs), format from GRCEngClub/claude-grc-engineering (MIT) | Python | `grc-findings.jsonl` in the run folder, manifest refreshed |
-| [api-inventory](api-inventory/) | Read-only API inventory across AWS and Azure with auth, WAF, logging, HTTPS flags; offline hidden API discovery from exported logs, AI service egress, and code scan for routes and AI keys | Python + boto3, Azure CLI | API inventory CSV, OpenAPI operations, observed and undocumented endpoints, AI egress, code findings, SHA-256 manifest |
 
 ## Rules every script here follows
 

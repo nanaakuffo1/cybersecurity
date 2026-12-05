@@ -33,8 +33,8 @@ __pycache__/
 .venv/
 
 # Synthetic test fixtures and documented policy templates are allowed
-!**/tests/fixtures/**
+!**/tests/fixtures/**/*.csv
+!**/tests/fixtures/**/*.json
 !aws-iam-audit/iam-audit-readonly-policy.json
 !prowler-scan/control-map.csv
 !grc-findings/schema/finding.schema.json
-!api-inventory/api-inventory-readonly-policy.json
