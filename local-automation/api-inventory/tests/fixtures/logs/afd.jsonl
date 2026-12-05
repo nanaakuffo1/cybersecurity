@@ -1,0 +1,2 @@
+{"time":"2026-12-01T13:00:00Z","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"https://edge-abc123.z01.azurefd.net:443/partners/catalog?apikey=NOPE","hostName":"edge-abc123.z01.azurefd.net","httpStatusCode":"200"}}
+{"time":"2026-12-01T13:01:00Z","category":"FrontDoorAccessLog","properties":{"httpMethod":"GET","requestUri":"https://staging-api.example.com/v2/beta/export","hostName":"staging-api.example.com","httpStatusCode":"200"}}

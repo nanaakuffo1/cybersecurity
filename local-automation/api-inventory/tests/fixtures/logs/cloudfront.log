@@ -1,0 +1,4 @@
+#Version: 1.0
+#Fields: date time x-edge-location sc-bytes c-ip cs-method cs(Host) cs-uri-stem sc-status cs(Referer) cs(User-Agent) cs-uri-query x-host-header
+2026-12-01	11:00:00	IAD89-C1	2048	203.0.113.5	GET	d111111abcdef8.cloudfront.net	/api/users	200	-	Mozilla	-	shop.example.com
+2026-12-01	11:01:00	IAD89-C1	2048	203.0.113.6	GET	d111111abcdef8.cloudfront.net	/api/v1/legacy-search	200	-	Mozilla	q=SECRET	shop.example.com
