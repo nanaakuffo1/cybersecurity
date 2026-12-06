@@ -1,0 +1,6 @@
+# Placeholders an adopting organization replaces after copying this folder. Pack v1.0.
+# doccontrol.py fails on any {{NAME}} not listed here, and with --strict fails on any
+# listed placeholder still present (run --strict once your copy is set up).
+placeholders:
+  ORG_NAME: Legal or trading name of the adopting organization
+  SECURITY_CONTACT: Mailbox or channel where staff report security events and policy questions

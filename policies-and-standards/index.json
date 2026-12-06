@@ -1,0 +1,235 @@
+{
+  "format": "doccontrol-index/v1",
+  "control_framework": "NIST SP 800-53 Rev 5",
+  "document_count": 6,
+  "documents": [
+    {
+      "id": "POL-001",
+      "type": "policy",
+      "title": "Information Security Policy",
+      "owner": "Chief Information Security Officer",
+      "approver": "Chief Executive Officer",
+      "version": "0.1.0",
+      "status": "draft",
+      "effective_date": null,
+      "next_review_date": null,
+      "parent": null,
+      "children": [
+        "PRO-001"
+      ],
+      "controls": [
+        "PM-1",
+        "PL-1",
+        "PL-4"
+      ],
+      "path": "documents/policies/POL-001-information-security-policy.md",
+      "sha256": "69c62ee96431112948063ac78d169c2aa71940f9e779a2749be75bce81aca423",
+      "change_log": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-05",
+          "author": "Chief Information Security Officer",
+          "summary": "Starter template draft. Synthetic content for adoption."
+        }
+      ]
+    },
+    {
+      "id": "POL-002",
+      "type": "policy",
+      "title": "Access Control Policy",
+      "owner": "Chief Information Security Officer",
+      "approver": "Chief Executive Officer",
+      "version": "0.1.0",
+      "status": "draft",
+      "effective_date": null,
+      "next_review_date": null,
+      "parent": null,
+      "children": [
+        "PRO-002"
+      ],
+      "controls": [
+        "AC-1",
+        "AC-2",
+        "AC-3",
+        "AC-6",
+        "IA-2"
+      ],
+      "path": "documents/policies/POL-002-access-control-policy.md",
+      "sha256": "d5d1f459da6cd819acafd6d1638fec7200617d3a8908e2f204e33e007ce68a38",
+      "change_log": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-05",
+          "author": "Chief Information Security Officer",
+          "summary": "Starter template draft. Synthetic content for adoption."
+        }
+      ]
+    },
+    {
+      "id": "POL-003",
+      "type": "policy",
+      "title": "Incident Response Policy",
+      "owner": "Chief Information Security Officer",
+      "approver": "Chief Executive Officer",
+      "version": "0.1.0",
+      "status": "draft",
+      "effective_date": null,
+      "next_review_date": null,
+      "parent": null,
+      "children": [
+        "PRO-003"
+      ],
+      "controls": [
+        "IR-1",
+        "IR-4",
+        "IR-6",
+        "IR-8"
+      ],
+      "path": "documents/policies/POL-003-incident-response-policy.md",
+      "sha256": "013d0953c5a09d558e75f17bc50a52454897bf11109a6af2db7f603aa57ffd58",
+      "change_log": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-05",
+          "author": "Chief Information Security Officer",
+          "summary": "Starter template draft. Synthetic content for adoption."
+        }
+      ]
+    },
+    {
+      "id": "PRO-001",
+      "type": "procedure",
+      "title": "Policy Management Procedure",
+      "owner": "Governance, Risk and Compliance Lead",
+      "approver": "Chief Information Security Officer",
+      "version": "0.1.0",
+      "status": "draft",
+      "effective_date": null,
+      "next_review_date": null,
+      "parent": "POL-001",
+      "children": [],
+      "controls": [
+        "PM-1",
+        "PL-1"
+      ],
+      "path": "documents/procedures/PRO-001-policy-management-procedure.md",
+      "sha256": "c29d77e0728b16296a5d73b43cd91bf773088fbbf2f7d8c2bcad79209b19bb20",
+      "change_log": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-05",
+          "author": "Governance, Risk and Compliance Lead",
+          "summary": "Starter template draft. Synthetic content for adoption."
+        }
+      ]
+    },
+    {
+      "id": "PRO-002",
+      "type": "procedure",
+      "title": "Access Review Procedure",
+      "owner": "Identity and Access Management Lead",
+      "approver": "Chief Information Security Officer",
+      "version": "0.1.0",
+      "status": "draft",
+      "effective_date": null,
+      "next_review_date": null,
+      "parent": "POL-002",
+      "children": [],
+      "controls": [
+        "AC-2",
+        "AC-2(3)",
+        "AC-6(7)"
+      ],
+      "path": "documents/procedures/PRO-002-access-review-procedure.md",
+      "sha256": "774be00515c14b4172a06fad77f596cda87c5a131edd15f307659e56c8b02747",
+      "change_log": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-05",
+          "author": "Identity and Access Management Lead",
+          "summary": "Starter template draft. Synthetic content for adoption."
+        }
+      ]
+    },
+    {
+      "id": "PRO-003",
+      "type": "procedure",
+      "title": "Incident Handling Procedure",
+      "owner": "Security Operations Lead",
+      "approver": "Chief Information Security Officer",
+      "version": "0.1.0",
+      "status": "draft",
+      "effective_date": null,
+      "next_review_date": null,
+      "parent": "POL-003",
+      "children": [],
+      "controls": [
+        "IR-4",
+        "IR-5",
+        "IR-6"
+      ],
+      "path": "documents/procedures/PRO-003-incident-handling-procedure.md",
+      "sha256": "e9ad59fa689fca803d00f19aadb2ab8706d1d963ccc1283978611dc32ec2f66f",
+      "change_log": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-05",
+          "author": "Security Operations Lead",
+          "summary": "Starter template draft. Synthetic content for adoption."
+        }
+      ]
+    }
+  ],
+  "controls": {
+    "AC-1": [
+      "POL-002"
+    ],
+    "AC-2": [
+      "POL-002",
+      "PRO-002"
+    ],
+    "AC-2(3)": [
+      "PRO-002"
+    ],
+    "AC-3": [
+      "POL-002"
+    ],
+    "AC-6": [
+      "POL-002"
+    ],
+    "AC-6(7)": [
+      "PRO-002"
+    ],
+    "IA-2": [
+      "POL-002"
+    ],
+    "IR-1": [
+      "POL-003"
+    ],
+    "IR-4": [
+      "POL-003",
+      "PRO-003"
+    ],
+    "IR-5": [
+      "PRO-003"
+    ],
+    "IR-6": [
+      "POL-003",
+      "PRO-003"
+    ],
+    "IR-8": [
+      "POL-003"
+    ],
+    "PL-1": [
+      "POL-001",
+      "PRO-001"
+    ],
+    "PL-4": [
+      "POL-001"
+    ],
+    "PM-1": [
+      "POL-001",
+      "PRO-001"
+    ]
+  }
+}
