@@ -37,7 +37,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $ToolName = 'entra-id-evidence'
-$ToolVersion = '0.1.0'
+$ToolVersion = '0.2.0'
 $ReadScopes = @(
     'User.Read.All', 'AuditLog.Read.All', 'Group.Read.All', 'Directory.Read.All',
     'Policy.Read.All', 'UserAuthenticationMethod.Read.All'
@@ -90,8 +90,21 @@ try {
                        ". This script only reads, but record this as a finding to review.")
     }
 
-    # Users with sign-in activity
-    $users = Get-MgUser -All -Property id,displayName,userPrincipalName,userType,accountEnabled,createdDateTime,signInActivity,employeeId,employeeType,jobTitle,department,companyName,onPremisesSyncEnabled |
+    # Steps that need Entra ID P1 or P2 are skipped with a warning on a Free tenant,
+    # and listed in summary.json, so the rest of the evidence is still collected.
+    $skipped = [System.Collections.Generic.List[string]]::new()
+
+    # Users with sign-in activity (signInActivity needs P1 or P2)
+    $userProps = 'id','displayName','userPrincipalName','userType','accountEnabled','createdDateTime','employeeId','employeeType','jobTitle','department','companyName','onPremisesSyncEnabled'
+    try {
+        $rawUsers = Get-MgUser -All -Property ($userProps + 'signInActivity')
+    }
+    catch {
+        Write-Warning "Sign-in activity not available ($($_.Exception.Message)). Exporting users without it. Entra ID P1 or P2 is needed."
+        $skipped.Add('signInActivity')
+        $rawUsers = Get-MgUser -All -Property $userProps
+    }
+    $users = $rawUsers |
         Select-Object id,displayName,userPrincipalName,userType,accountEnabled,createdDateTime,employeeId,employeeType,jobTitle,department,companyName,onPremisesSyncEnabled,
             @{n='lastSignIn';e={$_.SignInActivity.LastSignInDateTime}},
             @{n='lastNonInteractiveSignIn';e={$_.SignInActivity.LastNonInteractiveSignInDateTime}}
@@ -101,13 +114,27 @@ try {
         Write-Warning 'No user has lastSignIn. AuditLog.Read.All may not be consented, or the tenant lacks Entra ID P1.'
     }
 
-    # MFA registration
-    Get-MgReportAuthenticationMethodUserRegistrationDetail -All |
-        Select-Object Id,UserPrincipalName,UserType,IsAdmin,IsMfaRegistered,@{n='MethodsRegistered';e={$_.MethodsRegistered -join ';'}} |
-        Export-Csv (Join-Path $runDir 'entra-mfa-registration.csv') -NoTypeInformation -Encoding utf8
+    # MFA registration (authentication methods report, needs P1 or P2)
+    # Collected first, then written, so a failed call never leaves an empty CSV behind.
+    try {
+        $mfa = @(Get-MgReportAuthenticationMethodUserRegistrationDetail -All)
+        $mfa | Select-Object Id,UserPrincipalName,UserType,IsAdmin,IsMfaRegistered,@{n='MethodsRegistered';e={$_.MethodsRegistered -join ';'}} |
+            Export-Csv (Join-Path $runDir 'entra-mfa-registration.csv') -NoTypeInformation -Encoding utf8
+    }
+    catch {
+        Write-Warning "MFA registration report not available ($($_.Exception.Message)). Entra ID P1 or P2 is needed."
+        $skipped.Add('mfa-registration')
+    }
 
-    # Conditional Access policies and the groups they include
-    $pol = @(Get-MgIdentityConditionalAccessPolicy -All)
+    # Conditional Access policies and the groups they include (needs P1 or P2)
+    try {
+        $pol = @(Get-MgIdentityConditionalAccessPolicy -All)
+    }
+    catch {
+        Write-Warning "Conditional Access policies not available ($($_.Exception.Message)). Entra ID P1 or P2 is needed."
+        $skipped.Add('conditional-access')
+        $pol = @()
+    }
     $pol | ConvertTo-Json -Depth 10 | Out-File (Join-Path $runDir 'ca-policies-all.json') -Encoding utf8
     $groupIds = @($pol | ForEach-Object { $_.Conditions.Users.IncludeGroups } | Where-Object { $_ } | Sort-Object -Unique)
     foreach ($g in $groupIds) {
@@ -121,7 +148,7 @@ try {
     Get-MgDirectoryRole -All | ForEach-Object {
         $r = $_.DisplayName
         Get-MgDirectoryRoleMember -DirectoryRoleId $_.Id -All |
-            Select-Object @{n='role';e={$r}},id,@{n='upn';e={$_.AdditionalProperties.userPrincipalName}}
+            Select-Object @{n='role';e={$r}},id,@{n='upn';e={$_.AdditionalProperties.userPrincipalName}},@{n='type';e={$_.AdditionalProperties.'@odata.type'}}
     } | Export-Csv (Join-Path $runDir 'entra-admin-roles.csv') -NoTypeInformation -Encoding utf8
 
     # Run summary and SHA-256 manifest
@@ -135,12 +162,15 @@ try {
         users         = @($users).Count
         users_with_last_sign_in = $withSignIn
         ca_policies   = $pol.Count
+        skipped_steps = @($skipped)
         mode          = 'read-only'
     } | ConvertTo-Json | Out-File (Join-Path $runDir 'summary.json') -Encoding utf8
 
-    Get-ChildItem -LiteralPath $runDir -File | Sort-Object Name | ForEach-Object {
+    # Hash first, then write: piping straight into Out-File would list the half-written manifest itself.
+    $manifestLines = @(Get-ChildItem -LiteralPath $runDir -File | Where-Object Name -ne 'manifest-sha256.txt' | Sort-Object Name | ForEach-Object {
         "{0}  {1}" -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
-    } | Out-File (Join-Path $runDir 'manifest-sha256.txt') -Encoding ascii
+    })
+    $manifestLines | Out-File (Join-Path $runDir 'manifest-sha256.txt') -Encoding ascii
 
     Write-Host "$ToolName $ToolVersion read-only run complete. Results: $runDir"
 }

@@ -8,12 +8,12 @@ Read-only export of Entra ID access evidence. This is the local-run version of `
 - `entra-mfa-registration.csv`: MFA registration per user
 - `ca-policies-all.json`: all Conditional Access policies
 - `ca-group-<id>.csv`: members of each group a Conditional Access policy includes
-- `entra-admin-roles.csv`: members of every activated directory role
+- `entra-admin-roles.csv`: members of every activated directory role, with member type (user, group, service principal)
 - `summary.json` and `manifest-sha256.txt`
 
 ## Permissions
 
-Microsoft Graph delegated scopes, all read-only: `User.Read.All`, `AuditLog.Read.All`, `Group.Read.All`, `Directory.Read.All`, `Policy.Read.All`, `UserAuthenticationMethod.Read.All`. Sign-in activity needs Entra ID P1 or higher. If the Graph app already holds write scopes from an earlier consent, the script warns so it can be recorded as a finding.
+Microsoft Graph delegated scopes, all read-only: `User.Read.All`, `AuditLog.Read.All`, `Group.Read.All`, `Directory.Read.All`, `Policy.Read.All`, `UserAuthenticationMethod.Read.All`. Sign-in activity, the MFA registration report, and Conditional Access need Entra ID P1 or P2. On an Entra ID Free tenant those three steps are skipped with a warning and listed under `skipped_steps` in `summary.json`; the rest of the evidence is still collected. If the Graph app already holds write scopes from an earlier consent, the script warns so it can be recorded as a finding.
 
 ## Prerequisites
 
@@ -33,6 +33,18 @@ Install-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.
 
 The script stops before connecting if the output path is inside this toolkit folder or inside a git working tree. It always disconnects from Graph when it finishes or fails.
 
+## Next step
+
+Feed the run folder to [entra-privilege-audit](../entra-privilege-audit/) to compare role holders against your approved access list.
+
+## Tests
+
+```powershell
+pwsh ./tests/Test-ExportOffline.ps1
+```
+
+Offline smoke test: stubs every Graph cmdlet with synthetic `*.example` data and runs the export as a P1/P2 tenant and as a Free tenant. Checks files, columns, skipped steps, the SHA-256 manifest, disconnect, and the output guard. No Graph modules or tenant needed.
+
 ## Status
 
-Not yet run against any tenant. Not yet parsed by PowerShell in CI (the build environment had no PowerShell); run `Get-Help .\Export-EntraIdEvidence.ps1` once locally to confirm it parses before the first real run.
+Not yet run against any tenant. Dec 15, 2026: parsed and smoke-tested offline with PowerShell 7.7.1. The smoke test found and fixed two bugs: the manifest hashed its own half-written file, and a failed MFA report left an empty CSV behind.

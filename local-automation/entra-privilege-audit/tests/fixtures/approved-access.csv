@@ -1,0 +1,8 @@
+role,upn,approved_by,approved_on,expires_on,reference
+Global Administrator,ga.one@lab.example,CISO (synthetic),2026-01-10,2027-01-10,CHG-0001
+Global Administrator,breakglass01@lab.example,CISO (synthetic),2026-01-10,,CHG-0002
+Global Administrator,old.admin@lab.example,CISO (synthetic),2025-03-01,2026-03-01,CHG-0003
+User Administrator,helpdesk.lead@lab.example,IT Manager (synthetic),2026-02-01,2027-02-01,CHG-0004
+Reports Reader,analyst@lab.example,IT Manager (synthetic),2026-02-01,2027-02-01,CHG-0005
+Application Administrator,00000000-0000-4000-8000-0000000000a1,IT Manager (synthetic),2026-03-01,2027-03-01,CHG-0006
+Security Administrator,former.sec@lab.example,CISO (synthetic),2026-01-10,2027-01-10,CHG-0007
