@@ -35,6 +35,26 @@ PowerShell, Microsoft Graph, AWS IAM, Excel, GitHub Actions, Bash, Checkov, Gitl
 - Control mapping matrices: NIST 800-53 and NIST AI RMF mapped to SOC 2
 - Compliance-as-code guardrails: Terraform and policy-as-code enforcing controls such as S3 encryption and IAM least privilege
 
+## How AI is used here
+
+AI is part of the workflow, with human accountability. AI prepares research, drafts, mappings, scripts, tests, and adversarial review. I decide scope, risk judgment, priorities, approvals, and merges. AI does not approve its own work.
+
+The operating rules are in [AGENTS.md](AGENTS.md). Review findings are kept in [docs/reviews](docs/reviews/).
+
 ## How to use it
 
 Each project folder has its own README with the scenario, scope, methodology, and lessons learned. Everything here is sanitized and generic: no client names, no real account data, no internal specifics.
+
+## Tests
+
+Run the offline test suites with synthetic fixtures:
+
+```bash
+python3 -m pytest -q compliance-automation/control-crosswalk/tests policies-and-standards/tests local-automation
+```
+
+Some local automation tests require optional cloud libraries. The scripts are read-only by design and write output outside this repository.
+
+## License and sources
+
+Original code and documentation are available under the MIT License. Framework identifiers, mappings, and third-party material remain subject to their owners' terms. Source and license notes are in `compliance-automation/control-crosswalk/data/sources/sources.yaml` and `local-automation/grc-findings/THIRD_PARTY_NOTICES.md`.
