@@ -69,7 +69,7 @@ Warnings: review due within 30 days; review overdue (an error on the weekly run,
 
 ## Run it
 
-Requires Python 3.10 or newer. Check yours with 'python3 --version'
+Requires Python 3.10 or newer. Check yours with `python3 --version`
 
 ```bash
 pip install -r policies-and-standards/requirements.txt
