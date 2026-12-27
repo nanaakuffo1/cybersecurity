@@ -69,6 +69,8 @@ Warnings: review due within 30 days; review overdue (an error on the weekly run,
 
 ## Run it
 
+Requires Python 3.10 or newer. Check yours with 'python3 --version'
+
 ```bash
 pip install -r policies-and-standards/requirements.txt
 python3 policies-and-standards/scripts/doccontrol.py --write-index   # after editing a document
