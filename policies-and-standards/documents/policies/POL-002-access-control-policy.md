@@ -4,7 +4,7 @@ type: policy
 title: Access Control Policy
 owner: Chief Information Security Officer
 approver: Chief Executive Officer
-version: 0.2.0
+version: 0.3.0
 status: draft
 effective_date: null
 next_review_date: null
@@ -16,6 +16,10 @@ controls:
   - AC-6
   - IA-2
 change_log:
+  - version: 0.3.0
+    date: "2026-12-28"
+    author: Chief Information Security Officer
+    summary: Roll back access removal on termination to one business day, as in 0.1.0.
   - version: 0.2.0
     date: "2026-12-27"
     author: Chief Information Security Officer
@@ -55,7 +59,7 @@ All user, privileged, service and third-party accounts on systems that hold {{OR
 
 4.4 Users must authenticate with multi-factor authentication for remote, cloud and privileged access.
 
-4.5 Access must be removed within four hours of termination, and adjusted within five business days of a role change.
+4.5 Access must be removed within one business day of termination, and adjusted within five business days of a role change.
 
 4.6 System owners must review user access at least quarterly and privileged access at least quarterly, following the Access Review Procedure (PRO-002).
 
