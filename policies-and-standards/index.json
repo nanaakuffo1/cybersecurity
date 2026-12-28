@@ -39,7 +39,7 @@
       "title": "Access Control Policy",
       "owner": "Chief Information Security Officer",
       "approver": "Chief Executive Officer",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "draft",
       "effective_date": null,
       "next_review_date": null,
@@ -55,8 +55,14 @@
         "IA-2"
       ],
       "path": "documents/policies/POL-002-access-control-policy.md",
-      "sha256": "d5d1f459da6cd819acafd6d1638fec7200617d3a8908e2f204e33e007ce68a38",
+      "sha256": "7e78ef85c84b4e585520b11d5611db167f7bb48b9f01923ce4a056cae2210fa7",
       "change_log": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-27",
+          "author": "Chief Information Security Officer",
+          "summary": "Shorten access removal on termination to four hours."
+        },
         {
           "version": "0.1.0",
           "date": "2026-12-05",
