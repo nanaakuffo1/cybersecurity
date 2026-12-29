@@ -39,30 +39,53 @@ $global:GraphCalls = [System.Collections.Generic.List[string]]::new()
 function global:Connect-MgGraph { param($Scopes, $TenantId, [switch]$NoWelcome) $global:GraphCalls.Add('Connect-MgGraph') }
 function global:Disconnect-MgGraph { $global:GraphCalls.Add('Disconnect-MgGraph') }
 function global:Get-MgContext { [pscustomobject]@{ TenantId = '00000000-0000-4000-8000-00000000000t'; Account = 'tester@lab.example'; Scopes = @('User.Read.All', 'Directory.Read.All') } }
+# Real Graph cmdlets report a 403 as a NON-terminating error and ignore the script's
+# $ErrorActionPreference (seen on a real Entra ID Free tenant, Dec 28, 2026). They stop
+# only when the call itself says -ErrorAction Stop. These stubs behave the same way.
+function global:Write-GraphError([string]$Message, $Bound) {
+    if ($Bound.ContainsKey('ErrorAction') -and "$($Bound['ErrorAction'])" -eq 'Stop') { throw $Message }
+    Write-Error $Message -ErrorAction Continue
+}
 function global:Get-MgUser {
-    param([switch]$All, $Property)
+    [CmdletBinding()] param([switch]$All, $Property)
     $global:GraphCalls.Add('Get-MgUser')
-    if ($Property -contains 'signInActivity' -and -not $global:PremiumTenant) { throw 'Neither tenant is B2C or tenant does not have premium license' }
+    if ($Property -contains 'signInActivity' -and -not $global:PremiumTenant) { Write-GraphError 'Tenant is not a B2C tenant and does not have premium license (403)' $PSBoundParameters; return }
     $sia = if ($global:PremiumTenant) { [pscustomobject]@{ LastSignInDateTime = '2026-11-28T09:00:00Z'; LastNonInteractiveSignInDateTime = $null } } else { $null }
     [pscustomobject]@{ id = 'u1'; displayName = 'GA One'; userPrincipalName = 'ga.one@lab.example'; userType = 'Member'; accountEnabled = $true
         createdDateTime = '2026-01-05'; employeeId = $null; employeeType = $null; jobTitle = $null; department = $null; companyName = $null
         onPremisesSyncEnabled = $null; SignInActivity = $sia }
 }
 function global:Get-MgReportAuthenticationMethodUserRegistrationDetail {
-    param([switch]$All)
-    if (-not $global:PremiumTenant) { throw 'Tenant does not have a SKU required for this feature' }
+    [CmdletBinding()] param([switch]$All)
+    if (-not $global:PremiumTenant) { Write-GraphError 'Tenant is not a B2C tenant and does not have premium license (403)' $PSBoundParameters; return }
     [pscustomobject]@{ Id = 'u1'; UserPrincipalName = 'ga.one@lab.example'; UserType = 'member'; IsAdmin = $true; IsMfaRegistered = $true; MethodsRegistered = @('fido2') }
 }
 function global:Get-MgIdentityConditionalAccessPolicy {
-    param([switch]$All)
-    if (-not $global:PremiumTenant) { throw 'Tenant does not have a SKU required for this feature' }
+    [CmdletBinding()] param([switch]$All)
+    if (-not $global:PremiumTenant) { Write-GraphError 'Tenant is not a B2C tenant and does not have premium license (403)' $PSBoundParameters; return }
     [pscustomobject]@{ DisplayName = 'Require MFA for admins'; Conditions = [pscustomobject]@{ Users = [pscustomobject]@{ IncludeGroups = @('g1') } } }
 }
-function global:Get-MgGroup { param($GroupId) [pscustomobject]@{ DisplayName = 'Lab admins' } }
-function global:Get-MgGroupMember { param($GroupId, [switch]$All) [pscustomobject]@{ id = 'u1'; AdditionalProperties = @{ userPrincipalName = 'ga.one@lab.example'; '@odata.type' = '#microsoft.graph.user' } } }
-function global:Get-MgDirectoryRole { param([switch]$All) [pscustomobject]@{ Id = 'r1'; DisplayName = 'Global Administrator' } }
+# Set to a cmdlet name to make that call fail with a non-terminating 403, like a throttled
+# or under-privileged real call. The run must then stop, not write partial evidence.
+$global:FailCmdlet = ''
+function global:Get-MgGroup {
+    [CmdletBinding()] param($GroupId)
+    if ($global:FailCmdlet -eq 'Get-MgGroup') { Write-GraphError 'Forbidden (403)' $PSBoundParameters; return }
+    [pscustomobject]@{ DisplayName = 'Lab admins' }
+}
+function global:Get-MgGroupMember {
+    [CmdletBinding()] param($GroupId, [switch]$All)
+    if ($global:FailCmdlet -eq 'Get-MgGroupMember') { Write-GraphError 'Forbidden (403)' $PSBoundParameters; return }
+    [pscustomobject]@{ id = 'u1'; AdditionalProperties = @{ userPrincipalName = 'ga.one@lab.example'; '@odata.type' = '#microsoft.graph.user' } }
+}
+function global:Get-MgDirectoryRole {
+    [CmdletBinding()] param([switch]$All)
+    if ($global:FailCmdlet -eq 'Get-MgDirectoryRole') { Write-GraphError 'Forbidden (403)' $PSBoundParameters; return }
+    [pscustomobject]@{ Id = 'r1'; DisplayName = 'Global Administrator' }
+}
 function global:Get-MgDirectoryRoleMember {
-    param($DirectoryRoleId, [switch]$All)
+    [CmdletBinding()] param($DirectoryRoleId, [switch]$All)
+    if ($global:FailCmdlet -eq 'Get-MgDirectoryRoleMember') { Write-GraphError 'Forbidden (403)' $PSBoundParameters; return }
     [pscustomobject]@{ id = 'u1'; AdditionalProperties = @{ userPrincipalName = 'ga.one@lab.example'; '@odata.type' = '#microsoft.graph.user' } }
     [pscustomobject]@{ id = 'sp1'; AdditionalProperties = @{ '@odata.type' = '#microsoft.graph.servicePrincipal' } }
 }
@@ -79,12 +102,13 @@ try {
         $label = if ($premium) { 'P1/P2 tenant' } else { 'Free tenant' }
         $out = Join-Path $work ("out-" + $label.Replace('/', '').Replace(' ', '-'))
         New-Item -ItemType Directory -Path $out | Out-Null
-        & $script -OutputPath $out -WarningAction SilentlyContinue | Out-Null
+        & $script -OutputPath $out -WarningAction SilentlyContinue -ErrorAction SilentlyContinue | Out-Null
         $run = Get-ChildItem -LiteralPath $out -Directory | Select-Object -First 1
         $names = (Get-ChildItem -LiteralPath $run.FullName -File).Name
         $summary = Get-Content (Join-Path $run.FullName 'summary.json') -Raw | ConvertFrom-Json
 
         Check ($names -contains 'entra-users.csv' -and $names -contains 'entra-admin-roles.csv') "$label`: users and roles exported"
+        Check (@(Import-Csv (Join-Path $run.FullName 'entra-users.csv')).Count -eq 1) "$label`: user list is not empty"
         $roles = Import-Csv (Join-Path $run.FullName 'entra-admin-roles.csv')
         Check (($roles[0].PSObject.Properties.Name -join ',') -eq 'role,id,upn,type') "$label`: role export has role,id,upn,type"
         Check (($roles | Where-Object type -eq '#microsoft.graph.servicePrincipal').Count -eq 1) "$label`: service principal member typed"
@@ -108,6 +132,23 @@ try {
             Check ((@($summary.skipped_steps) -join ',') -eq 'signInActivity,mfa-registration,conditional-access') "$label`: skipped steps recorded"
         }
     }
+
+    # A failure in a step the evidence depends on (groups, roles) must stop the run:
+    # no summary, no manifest, no "run complete", and still disconnect.
+    $global:PremiumTenant = $true
+    foreach ($fail in 'Get-MgGroup', 'Get-MgGroupMember', 'Get-MgDirectoryRole', 'Get-MgDirectoryRoleMember') {
+        $global:FailCmdlet = $fail
+        $global:GraphCalls.Clear()
+        $out = Join-Path $work "out-fail-$fail"
+        New-Item -ItemType Directory -Path $out | Out-Null
+        $stopped = $false
+        try { & $script -OutputPath $out -WarningAction SilentlyContinue -ErrorAction SilentlyContinue | Out-Null } catch { $stopped = $true }
+        $run = Get-ChildItem -LiteralPath $out -Directory | Select-Object -First 1
+        $hasSummary = $run -and (Test-Path (Join-Path $run.FullName 'summary.json'))
+        Check ($stopped -and -not $hasSummary) "$fail failure: run stops, no summary written"
+        Check ($global:GraphCalls[-1] -eq 'Disconnect-MgGraph') "$fail failure: still disconnects"
+    }
+    $global:FailCmdlet = ''
 
     # Output guard: refuses the toolkit folder before any Graph call.
     $global:GraphCalls.Clear()

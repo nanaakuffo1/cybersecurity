@@ -97,12 +97,12 @@ try {
     # Users with sign-in activity (signInActivity needs P1 or P2)
     $userProps = 'id','displayName','userPrincipalName','userType','accountEnabled','createdDateTime','employeeId','employeeType','jobTitle','department','companyName','onPremisesSyncEnabled'
     try {
-        $rawUsers = Get-MgUser -All -Property ($userProps + 'signInActivity')
+        $rawUsers = Get-MgUser -All -Property ($userProps + 'signInActivity') -ErrorAction Stop
     }
     catch {
         Write-Warning "Sign-in activity not available ($($_.Exception.Message)). Exporting users without it. Entra ID P1 or P2 is needed."
         $skipped.Add('signInActivity')
-        $rawUsers = Get-MgUser -All -Property $userProps
+        $rawUsers = Get-MgUser -All -Property $userProps -ErrorAction Stop
     }
     $users = $rawUsers |
         Select-Object id,displayName,userPrincipalName,userType,accountEnabled,createdDateTime,employeeId,employeeType,jobTitle,department,companyName,onPremisesSyncEnabled,
@@ -117,7 +117,7 @@ try {
     # MFA registration (authentication methods report, needs P1 or P2)
     # Collected first, then written, so a failed call never leaves an empty CSV behind.
     try {
-        $mfa = @(Get-MgReportAuthenticationMethodUserRegistrationDetail -All)
+        $mfa = @(Get-MgReportAuthenticationMethodUserRegistrationDetail -All -ErrorAction Stop)
         $mfa | Select-Object Id,UserPrincipalName,UserType,IsAdmin,IsMfaRegistered,@{n='MethodsRegistered';e={$_.MethodsRegistered -join ';'}} |
             Export-Csv (Join-Path $runDir 'entra-mfa-registration.csv') -NoTypeInformation -Encoding utf8
     }
@@ -128,7 +128,7 @@ try {
 
     # Conditional Access policies and the groups they include (needs P1 or P2)
     try {
-        $pol = @(Get-MgIdentityConditionalAccessPolicy -All)
+       $pol = @(Get-MgIdentityConditionalAccessPolicy -All -ErrorAction Stop)
     }
     catch {
         Write-Warning "Conditional Access policies not available ($($_.Exception.Message)). Entra ID P1 or P2 is needed."
@@ -138,16 +138,16 @@ try {
     $pol | ConvertTo-Json -Depth 10 | Out-File (Join-Path $runDir 'ca-policies-all.json') -Encoding utf8
     $groupIds = @($pol | ForEach-Object { $_.Conditions.Users.IncludeGroups } | Where-Object { $_ } | Sort-Object -Unique)
     foreach ($g in $groupIds) {
-        $name = (Get-MgGroup -GroupId $g).DisplayName
-        Get-MgGroupMember -GroupId $g -All |
+        $name = (Get-MgGroup -GroupId $g -ErrorAction Stop).DisplayName
+        Get-MgGroupMember -GroupId $g -All -ErrorAction Stop |
             Select-Object @{n='group';e={$name}},id,@{n='upn';e={$_.AdditionalProperties.userPrincipalName}},@{n='type';e={$_.AdditionalProperties.'@odata.type'}} |
             Export-Csv (Join-Path $runDir "ca-group-$g.csv") -NoTypeInformation -Encoding utf8
     }
 
     # Directory role members
-    Get-MgDirectoryRole -All | ForEach-Object {
+    Get-MgDirectoryRole -All -ErrorAction Stop | ForEach-Object {
         $r = $_.DisplayName
-        Get-MgDirectoryRoleMember -DirectoryRoleId $_.Id -All |
+        Get-MgDirectoryRoleMember -DirectoryRoleId $_.Id -All -ErrorAction Stop |
             Select-Object @{n='role';e={$r}},id,@{n='upn';e={$_.AdditionalProperties.userPrincipalName}},@{n='type';e={$_.AdditionalProperties.'@odata.type'}}
     } | Export-Csv (Join-Path $runDir 'entra-admin-roles.csv') -NoTypeInformation -Encoding utf8
 
