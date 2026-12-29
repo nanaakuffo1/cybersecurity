@@ -120,11 +120,17 @@ def resolve_output_dir(output_path: str, toolkit_root: Path = TOOLKIT_ROOT) -> P
 # Loading
 # --------------------------------------------------------------------------
 
+class _Row(dict):
+    """CSV row whose column names match in any case. Export-Csv keeps Graph's PascalCase."""
+    def __getitem__(self, k): return super().__getitem__(k.lower())
+    def get(self, k, default=None): return super().get(k.lower(), default)
+    def __contains__(self, k): return super().__contains__(k.lower())
+
+
 def _read_csv(path: Path) -> list[dict]:
     # utf-8-sig strips the BOM that Windows PowerShell can add.
     with path.open(newline="", encoding="utf-8-sig") as fh:
-        return [{(k or "").strip(): (v or "").strip() for k, v in row.items()} for row in csv.DictReader(fh)]
-
+        return [_Row({(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}) for row in csv.DictReader(fh)]
 
 def load_evidence(evidence_dir: Path) -> dict:
     """Load the files this audit needs from an entra-id-evidence run folder."""
@@ -368,6 +374,10 @@ def analyze(evidence: dict, approved: list[dict], now: datetime, inactive_days: 
     if not have_users:
         findings.append(_finding("info", "EPA-10", "<tenant>", "",
                                  "entra-users.csv missing, account state checks (EPA-05, 06, 07) not run."))
+    elif privileged_users and not privileged_users & users.keys():
+        findings.append(_finding("info", "EPA-10", "<tenant>", "",
+                                 "entra-users.csv has no row for any role holder (check its columns), "
+                                 "account state checks (EPA-05, 06, 07) not run."))
     elif not have_sign_in:
         findings.append(_finding("info", "EPA-10", "<tenant>", "",
                                  "No sign-in activity in entra-users.csv (needs Entra ID P1 or P2 and "

@@ -168,6 +168,52 @@ class MissingDataTests(unittest.TestCase):
         self.assertEqual(len(roster), 8)
 
 
+def _pascal_users(tmp):
+    """Copy the fixtures, with entra-users.csv headers cased the way the real export writes them.
+
+    Export-Csv keeps the Graph object's own casing (UserPrincipalName, AccountEnabled, UserType),
+    seen on a real Entra ID Free tenant on Dec 29, 2026. Only the script's own calculated
+    columns (lastSignIn, lastNonInteractiveSignIn) stay camelCase.
+    """
+    for name in ("entra-admin-roles.csv", "entra-mfa-registration.csv"):
+        shutil.copy(EVIDENCE / name, tmp)
+    lines = (EVIDENCE / "entra-users.csv").read_text(encoding="utf-8").splitlines()
+    cols = [c.strip('"') for c in lines[0].split(",")]
+    cols = [c if c.startswith("last") else c[0].upper() + c[1:] for c in cols]
+    lines[0] = ",".join(f'"{c}"' for c in cols)
+    (Path(tmp) / "entra-users.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+class HeaderCaseTests(unittest.TestCase):
+    def test_pascal_case_users_file_runs_account_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _pascal_users(tmp)
+            findings, roster = epa.analyze(epa.load_evidence(Path(tmp)), epa.load_approved(APPROVED), NOW)
+        p = pairs(findings)
+        self.assertIn(("EPA-06", "old.admin@lab.example"), p)
+        self.assertIn(("EPA-07", "partner_vendor.example#EXT#@lab.example"), p)
+        self.assertIn(("EPA-05", "breakglass01@lab.example"), p)
+        row = next(r for r in roster if r["principal"] == "old.admin@lab.example")
+        self.assertEqual(row["account_enabled"], "False")
+
+    def test_pascal_case_gives_same_findings_as_camel_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _pascal_users(tmp)
+            pascal, _ = epa.analyze(epa.load_evidence(Path(tmp)), epa.load_approved(APPROVED), NOW)
+        camel, _ = run()
+        self.assertEqual(pascal, camel)
+
+    def test_users_file_matching_no_role_holder_is_a_gap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("entra-admin-roles.csv", "entra-mfa-registration.csv"):
+                shutil.copy(EVIDENCE / name, tmp)
+            (Path(tmp) / "entra-users.csv").write_text(
+                '"Name","Login"\n"Someone","someone@lab.example"\n', encoding="utf-8")
+            findings, _ = epa.analyze(epa.load_evidence(Path(tmp)), epa.load_approved(APPROVED), NOW)
+        gaps = [f["detail"] for f in findings if f["check_id"] == "EPA-10"]
+        self.assertTrue(any("no row for any role holder" in g for g in gaps), gaps)
+
+
 class OutputTests(unittest.TestCase):
     def test_refuses_toolkit_folder(self):
         with self.assertRaises(epa.InputError):
