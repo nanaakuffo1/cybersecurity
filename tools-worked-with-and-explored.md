@@ -11,6 +11,8 @@ A working list of security, GRC, cloud, and engineering tools I have used or exp
 - Splunk: log search, security event review, and monitoring evidence.
 - Graylog: log collection, search, and alert review.
 - Wazuh: SIEM and host monitoring, alert review, and security event analysis.
+- Fortinet suite: FortiSIEM and FortiAnalyzer for security event monitoring, log analysis, and investigation.
+- Cisco Firepower: firewall policy review, intrusion events, and network security monitoring.
 
 ### Cloud and identity
 
@@ -27,6 +29,11 @@ A working list of security, GRC, cloud, and engineering tools I have used or exp
 - Terraform: infrastructure as code review and change evidence.
 - GitHub: versioned policies, control crosswalks, repositories, and review workflow.
 - Bitbucket: source control and build pipeline review.
+
+### GRC platforms
+
+- Archer Engage: GRC workflows, risk and compliance records, and reporting.
+- OpenLane: GRC evidence, controls, and compliance workflow management.
 
 ### GRC work products
 
